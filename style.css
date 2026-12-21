@@ -620,3 +620,232 @@ button:disabled{cursor:default}
 .ve .tmr b{color:var(--ok)}
 .ve .t-go{background:#fff;color:#1A1000}
 .ve .t-st{background:rgba(0,0,0,.14);color:var(--ok);box-shadow:none}
+
+/* =================================================================
+   RIR — зоны по спецификации клиента: отказ #FF6B78, около отказа #36CF77, далеко #4FA4FF
+   ================================================================= */
+.z-f{--z:#FF6B78}.z-n{--z:#36CF77}.z-d{--z:#4FA4FF}
+.zd{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--z)}
+.plus2{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);color:#fff}
+/* подходы аккордеоном */
+.accs{display:flex;flex-direction:column;gap:8px}
+.acc{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 8px 8px 0;border-radius:20px;background:var(--s1);overflow:hidden}
+.acc .n{display:grid;place-items:center;align-self:stretch;flex:none;width:44px;margin:-8px 0;border-radius:0 14px 14px 0;font:600 15px var(--fd);font-style:normal}
+.acc.warm .n{background:rgba(242,140,0,.14);color:var(--o2)}
+.acc.work .n{background:var(--o);color:var(--ok)}
+.acc.done{background:rgba(48,210,127,.09)}
+.acc.done .n{background:rgba(48,210,127,.18);color:var(--g)}
+.acc-t{flex:1;min-width:0}
+.acc-t b{display:block;font:700 14px var(--fd);letter-spacing:-.01em}
+.acc-t small{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;color:var(--mu2)}
+.rtag{padding:2px 8px;border-radius:999px;font-style:normal;font-size:11px;font-weight:700;color:var(--z);background:color-mix(in srgb,var(--z) 16%,transparent)}
+.acc-b{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--o);color:var(--ok)}
+.acc.done .acc-b{background:var(--g);color:#03150A}
+.acc.open{display:block;padding:0 14px 14px}
+.acc.open .acc-h{display:flex;align-items:center;gap:12px;min-height:60px;margin:0 -6px 0 -14px}
+.acc.open .acc-h .n{margin:0}
+.acc.open .acc-h b{flex:1;font:700 14px var(--fd)}
+.acc.err{box-shadow:inset 0 0 0 1.5px #FF6B78}
+.lab{display:block;margin:0 0 6px 2px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.fl2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.fl2 .f{display:flex;align-items:center;justify-content:space-between;height:46px;padding:0 14px;border-radius:14px;background:var(--s2)}
+.fl2 .f b,.stp b{font-size:16px}
+.fl2 .f small{font-size:12.5px;color:var(--mu)}
+.stp{display:flex;align-items:center;justify-content:space-between;height:46px;padding:0 6px;border-radius:14px;background:var(--s2)}
+.stp i{display:grid;place-items:center;width:34px;height:34px;font-style:normal;font-size:20px;color:var(--o)}
+.startb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;margin-top:12px;border-radius:15px;background:var(--o);color:var(--ok);font-weight:700;font-size:14px}
+.startb .ic{width:18px;height:18px}
+.acc .tmr{margin-top:12px}
+.vc .acc .tmr,.vb .acc .tmr{padding:0}
+.stime{display:flex;align-items:center;gap:6px;margin:14px 2px 0;font-size:13px;color:var(--mu2)}
+.stime .ic{width:16px;height:16px}
+.rir-h{display:flex;align-items:baseline;justify-content:space-between;margin-top:18px}
+.rir-h .lab{margin:0}
+.rir-h a{font-size:12.5px;font-weight:600;color:#4FA4FF}
+.rir{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.rir button{height:48px;border-radius:14px;background:var(--s2);text-align:center;font:600 15px var(--fd)}
+.rir button.on{background:#36CF77;color:#03150A}
+.acc.err .rir button{background:transparent;box-shadow:inset 0 0 0 1.5px #FF6B78}
+.rhint{display:inline-flex;align-items:center;gap:8px;margin:12px 0 0;padding:8px 12px;border-radius:12px;font-size:12.5px;font-weight:600;line-height:1.35;color:var(--z);background:color-mix(in srgb,var(--z) 14%,transparent)}
+.rerr{margin:12px 2px 0;font-size:12.5px;font-weight:600;color:#FF6B78}
+.saveb{display:block;width:100%;height:50px;margin-top:14px;border-radius:16px;text-align:center;font:700 15px var(--fd);background:var(--s2);color:#5D5D67}
+.saveb.on{background:var(--o);color:var(--ok)}
+/* уведомление после подхода */
+.toast{position:absolute;z-index:8;left:14px;right:14px;bottom:30px;display:flex;align-items:center;gap:12px;min-height:62px;padding:0 14px 0 0;border-radius:20px;background:#26262E;overflow:hidden;box-shadow:0 18px 40px -12px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.08)}
+.tbx{display:grid;place-items:center;align-self:stretch;flex:none;width:50px;border-radius:0 16px 16px 0}
+.toast .tbx{background:rgba(54,207,119,.16);color:#36CF77}
+.toast b{display:block;font:700 14px var(--fd)}
+.toast small{display:block;margin-top:3px;font-size:12px;color:#36CF77}
+/* шторка «Что такое RIR?» */
+.rirs-h{display:flex;align-items:center;justify-content:space-between}
+.rirs-h h3{margin:0 4px}
+.rx{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--s2)}
+.rx .ic{width:18px;height:18px}
+.rirs-p{margin:10px 4px 14px;font-size:13.5px;line-height:1.45;color:var(--mu2)}
+.rops{display:flex;flex-direction:column;gap:8px}
+.rop{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:8px 16px;border-radius:16px;background:color-mix(in srgb,var(--z) 14%,var(--s1))}
+.rop b{display:block;font:700 12.5px var(--fd);letter-spacing:.02em;text-transform:uppercase;color:var(--z)}
+.rop small{display:block;margin-top:3px;font-size:12px;color:var(--mu2)}
+.rop em{font-style:normal;font-size:20px;color:var(--z)}
+.rtip{display:flex;align-items:center;gap:12px;min-height:56px;margin:12px 0 0;padding:0 14px 0 0;border-radius:16px;background:rgba(242,140,0,.1);font-size:12.5px;line-height:1.4;color:var(--mu2);overflow:hidden}
+.rtip .tbx{width:46px;background:rgba(242,140,0,.16);color:var(--o)}
+.rirs .big{margin-top:14px}
+/* окно после подхода с RIR */
+.rchip .wi{background:color-mix(in srgb,var(--z) 18%,transparent)}
+.rchip .zd{width:10px;height:10px}
+.win .rhint{margin-top:12px}
+/* «Близость к отказу» */
+.rirb{margin-top:12px;padding:16px;border-radius:22px;background:var(--s1)}
+.rirb-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.rirb-t{display:block;font:700 15px var(--fd);letter-spacing:-.01em}
+.rirb-h small{font-size:12px;color:var(--mu)}
+.cbars{display:flex;justify-content:space-between;align-items:stretch;gap:10px;height:112px;margin-top:16px}
+.cbar{display:flex;flex-direction:column;gap:3px;flex:1;max-width:34px}
+.cbar i{display:block;min-height:6px;border-radius:7px;background:var(--z)}
+.cbar.e{justify-content:flex-end}
+.cbar.e i{flex:none;height:5px;min-height:0;background:var(--s3)}
+.cxl{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:10.5px;color:var(--mu)}
+.cxl span{flex:1;max-width:34px;text-align:center;white-space:nowrap}
+.hbar{display:flex;gap:4px;height:12px;margin-top:16px}
+.hbar i{border-radius:6px;background:var(--z)}
+.zl{display:flex;flex-direction:column;gap:9px;margin:16px 0 0;padding:0;list-style:none}
+.zl li{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--mu2)}
+.zl li span{display:flex;align-items:center;gap:8px}
+.zl li b{font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap}
+.rirb.none{text-align:center}
+.rghost{display:flex;justify-content:center;align-items:flex-end;gap:10px;height:64px;margin:16px 0 12px}
+.rghost i{width:24px;border-radius:6px;background:var(--s2)}
+.rirb.none p{margin:0;font-size:12.5px;line-height:1.45;color:var(--mu2)}
+/* «Оценка нагрузки» */
+.score{position:relative;display:flex;gap:14px;margin-top:12px;padding:0 16px 16px 0;border-radius:22px;background:color-mix(in srgb,var(--z) 12%,var(--s1));overflow:hidden}
+.sc-i{display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:0 0 18px 0;background:color-mix(in srgb,var(--z) 24%,transparent);color:var(--z)}
+.sc-i .ic{width:24px;height:24px}
+.sc-b{flex:1;min-width:0;padding:16px 46px 0 0}
+.sc-b small{display:block;font-size:12px;color:var(--mu2)}
+.sc-b b{display:block;margin-top:4px;font:700 15px/1.25 var(--fd);color:var(--z)}
+.sc-b p{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--mu2)}
+.sc-b .tip{margin:12px -30px 0 0;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);color:#fff}
+.sc-n{position:absolute;top:14px;right:14px;padding:3px 10px;border-radius:999px;background:var(--z);color:#0B0B0E;font:700 12px var(--fd);font-style:normal}
+/* итоги тренировки */
+.sumph .scr{padding-bottom:40px}
+.vb.sumph .scr{padding:54px 16px 40px}
+.sumh{padding:22px 18px;border-radius:24px;background:var(--s1);text-align:center}
+.sumh-i{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(242,140,0,.14);color:var(--o)}
+.sumh-i .ic{width:24px;height:24px}
+.sumh h2{margin:12px 0 0;font:700 21px/1.15 var(--fd);letter-spacing:-.02em;text-wrap:balance}
+.sumh p{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--mu2)}
+.sum4{margin-top:10px}
+.exl-h{margin:24px 2px 10px;font:700 16px var(--fd)}
+.exl{border-radius:22px;background:var(--s1);overflow:hidden}
+.exi{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px;padding:12px 16px}
+.exi+.exi{border-top:1px solid var(--ln)}
+.exi b{display:block;font:700 14px var(--fd)}
+.exi small{display:block;margin-top:4px;font-size:12px;color:var(--mu)}
+.sumph .big{margin-top:14px}
+.sumph .big.ghost{margin-top:10px}
+
+/* --- RIR в вариантах --- */
+/* B: список без плашек */
+.vb .accs{gap:0;border-top:1px solid var(--ln)}
+.vb .acc{min-height:64px;padding:10px 0;border-radius:0;background:transparent;border-bottom:1px solid var(--ln);overflow:visible}
+.vb .acc .n{align-self:center;width:40px;height:40px;margin:0;border-radius:50%;background:transparent!important;box-shadow:inset 0 0 0 1.5px currentColor}
+.vb .acc-b{width:40px;height:40px}
+.vb .acc.open{margin:0 -16px;padding:0 16px 16px;background:var(--s1)}
+.vb .acc.open .acc-h{margin:0;padding:10px 0}
+.vb .rirb,.vb .score,.vb .sumh{border-radius:24px}
+.vb .exl{background:transparent;border-radius:0;border-top:1px solid var(--ln)}
+.vb .exi{padding:12px 2px;border-bottom:1px solid var(--ln)}
+.vb .exi+.exi{border-top:0}
+/* C: подходы — в карточках-таблицах */
+.vc .tc .accs{gap:0}
+.vc .tc .acc{min-height:0;padding:10px 0;border-radius:0;background:transparent}
+.vc .tc .acc+.acc{border-top:1px solid var(--ln)}
+.vc .tc .acc .n{align-self:center;width:36px;height:36px;margin:0;border-radius:12px}
+.vc .tc .acc.open{margin:0 -14px;padding:0 14px 14px;background:rgba(242,140,0,.06);box-shadow:inset 3px 0 0 var(--o)}
+.vc .tc .acc.open.err{box-shadow:inset 3px 0 0 #FF6B78}
+.vc .tc .acc.open .acc-h{margin:0;padding:10px 0}
+/* D: лента */
+.accs.tl{position:relative;gap:12px}
+.accs.tl::before{content:"";position:absolute;left:19px;top:30px;bottom:30px;width:2px;background:var(--s3)}
+.vd .accs.tl .acc{padding:8px 8px 8px 68px;background:transparent;overflow:visible}
+.vd .accs.tl .acc::before{content:"";position:absolute;inset:0 0 0 54px;border-radius:20px;background:var(--s1)}
+.vd .accs.tl .acc.done::before{background:#15241B}
+.vd .accs.tl .acc .n{position:absolute;left:0;top:50%;width:40px;height:40px;margin:-20px 0 0;border-radius:50%;z-index:2;background:var(--bg)}
+.vd .acc.warm.done .n{background:var(--g);color:#03150A}
+.vd .acc.work .n{background:var(--o);color:var(--ok)}
+.vd .accs.tl .acc.open{padding:0 14px 14px 68px}
+.vd .accs.tl .acc.open .n{top:30px}
+.vd .accs.tl .acc.open .acc-h{margin:0;padding-left:0}
+.vd .accs.tl .acc.err::before{box-shadow:inset 0 0 0 1.5px #FF6B78}
+.vd .accs.tl .acc.err{box-shadow:none}
+.vd .sum4 .st{display:flex;flex-direction:column}
+/* E: бенто */
+.ve .score.t{background:color-mix(in srgb,var(--z) 12%,var(--s1))}
+.ve .rirb.t,.ve .score.t{margin:0}
+.ve .sumw .rirb,.ve .sumw .score,.ve .sumw .exl{margin-top:8px}
+.ve .sum4{gap:8px;margin-top:8px}
+.ve .sum4 .st{padding:56px 14px 14px;border-radius:22px;background:var(--s1)}
+.ve .sum4 .st b{display:block;margin-top:6px;font-size:22px}
+.ve .sum4 .st.tall{display:flex;flex-direction:column;justify-content:flex-end}
+.ve .sum4 .st.tall b{font-size:42px}
+.ve .sum4 .st.wide{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 16px 58px}
+.ve .sum4 .st.wide b{margin:0;font-size:26px}
+.ve .exl-h{margin-top:18px}
+
+/* RIR: правки после проверки */
+.acc .tmr b{font-size:22px}
+.acc .tmr button{padding:0 11px}
+.vb .acc.work .n{color:var(--o2)}
+.vb .acc.done .n{color:var(--g)}
+.vd .accs.tl .acc>*:not(.n),.vd .accs.tl .acc .acc-h>*:not(.n){position:relative;z-index:1}
+.vd .accs.tl .acc .n{position:absolute!important}
+.vd .accs.tl .acc.open .acc-h{position:static}
+.vd .rir-h a{white-space:nowrap}
+.vd .rir-h .lab{max-width:62%}
+.ve .sum4 .st.tall{background:var(--o);color:var(--ok)}
+.ve .sum4 .st.tall .t-l{color:rgba(28,15,0,.72)}
+.ve .sum4 .st.tall .t-ic{background:rgba(0,0,0,.14);color:var(--ok)}
+.vd .accs.tl .acc.work .n{background:var(--o);color:var(--ok)}
+.vd .accs.tl .acc.done .n{background:var(--g);color:#03150A}
+
+/* D: таймер внутри раскрытого подхода — цифры сверху, кнопки в ряд */
+.vd .acc .tmr{flex-wrap:wrap;gap:10px}
+.vd .acc .tmr b{flex-basis:100%}
+.vd .acc .tmr button{flex:1;justify-content:center}
+/* C: в итогах 4 плитки помещаются сеткой 2×2, без прокрутки вбок */
+.vc .stats.sum4{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 0;padding:0;overflow:visible}
+.vc .sum4 .st{width:auto}
+
+/* A: подходы с RIR — тот же вид, что у строк подходов в «Подходах»: цветная плашка с рамкой, квадратный номер и квадратная кнопка с отступом */
+.va .accs{gap:10px}
+.va .acc{gap:10px;min-height:62px;padding:8px;border-radius:20px}
+.va .acc .n{align-self:center;width:46px;height:46px;margin:0;border-radius:13px}
+.va .acc-b{width:46px;height:46px;border-radius:13px}
+.va .acc.warm{background:linear-gradient(180deg,rgba(92,184,255,.1),rgba(92,184,255,.05));box-shadow:inset 0 0 0 1px rgba(92,184,255,.16)}
+.va .acc.work{background:linear-gradient(180deg,rgba(242,140,0,.1),rgba(242,140,0,.04));box-shadow:inset 0 0 0 1px rgba(242,140,0,.16)}
+.va .acc.warm .n{background:rgba(92,184,255,.22);color:var(--b2)}
+.va .acc.work .n{background:rgba(242,140,0,.2);color:var(--o2)}
+.va .acc.warm .acc-b{background:var(--b);color:#04121F}
+.va .acc.done{background:linear-gradient(180deg,rgba(48,210,127,.12),rgba(48,210,127,.05));box-shadow:inset 0 0 0 1px rgba(48,210,127,.22)}
+.va .acc.done .n{background:rgba(48,210,127,.22);color:var(--g)}
+.va .acc.done .acc-b{background:var(--g);color:#03150A}
+.va .acc.open{padding:0 8px 14px}
+.va .acc.open .acc-h{gap:10px;min-height:62px;margin:0;padding:8px 0}
+.va .acc.open .fl2,.va .acc.open .stime,.va .acc.open .rir-h,.va .acc.open .rhint,.va .acc.open .rerr{margin-left:6px;margin-right:6px}
+.va .acc.open .fl2{margin-top:4px}
+.va .acc.open .startb,.va .acc.open .tmr,.va .acc.open .rir,.va .acc.open .saveb{margin-left:6px;margin-right:6px;width:auto}
+.va .acc.open .tmr{display:flex}
+.va .acc .fl2 .f,.va .acc .stp,.va .acc .rir button,.va .acc .saveb:not(.on){background:rgba(0,0,0,.28)}
+.va .acc.err{box-shadow:inset 0 0 0 1.5px #FF6B78}
+.va .acc.err .rir button{background:transparent}
+.va .acc.open .startb,.va .acc.open .saveb{width:calc(100% - 12px)}
+.va .acc .rir button.on{background:#36CF77;color:#03150A}
+
+/* A: история подходов — такие же квадратики с отступом и плашки с рамкой, как у строк подходов */
+.va .hl{gap:10px}
+.va .hr{gap:12px;min-height:62px;padding:8px;border-radius:20px}
+.va .hr .n{align-self:center;width:46px;height:46px;margin:0;border-radius:13px;font-size:15px}
+.va .hl.warm .hr{background:linear-gradient(180deg,rgba(92,184,255,.1),rgba(92,184,255,.05));box-shadow:inset 0 0 0 1px rgba(92,184,255,.16)}
+.va .hl.work .hr{background:linear-gradient(180deg,rgba(242,140,0,.1),rgba(242,140,0,.04));box-shadow:inset 0 0 0 1px rgba(242,140,0,.16)}
+.va .hr.warm .n{background:rgba(92,184,255,.22);color:var(--b2)}
+.va .hr.work .n{background:rgba(242,140,0,.2);color:var(--o2)}
