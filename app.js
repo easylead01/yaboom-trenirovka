@@ -1,455 +1,335 @@
 'use strict';
-/* Процесс тренировки: три варианта дизайна, цепочки экранов «Техника», «История», «Подходы».
-   Все тексты и цифры в объекте T — только с экранов клиента в Figma (Physical Tracker, «Процесс тренировки»). */
+/* Процесс тренировки: один прокручиваемый экран, 2 варианта.
+   Тексты: экраны клиента в Figma и код приложения ЯBoom. Из Онлифитс взята механика: лента упражнений, подход в одну строку, таймер отдыха. */
 
 const T = {
-  title: 'Тренировка',
-  ex: 'Ягодичный мост', target: 'Целевые мышцы', setsBadge: '6 подходов', replace: 'Заменить упражнение',
-  tabs: ['Подходы', 'История', 'Техника'],
-  // Техника
-  caption: 'Лягте на скамью и возьмите гантели в руки.',
-  back: 'Назад', next: 'Дальше', vtime: '0:00 / 0:10',
-  fsTitle: 'Тяга верхнего блока', fsCur: '0:10', fsDur: '1:20',
-  replTitle: 'Заменить упражнение', replBtn: 'Заменить', replTag: 'Исходное',
-  repl: ['Ягодичный мост', 'Ягодичный мост в тренажёре', 'Мост на одной ноге с гантелью', 'Отведение бедра в кроссовере'],
-  // История
-  periods: ['Неделя', 'Месяц', 'Все время'],
-  tonnage: 'Тоннаж за тренировку', total: '400', kg: 'кг', deltaW: '+33% к прошлой', deltaM: '+33% к прошлому',
-  daysW: ['07.06.', '08.06.', '09.06.', '10.06.', '11.06.', '12.06.', '13.06.'],
-  daysM: ['1 нед', '2 нед', '3 нед', 'сейчас'],
-  stats: [['Подходов всего', '48', ''], ['Повторений', '462', ''], ['Средний вес', '15,3', 'кг'], ['Лучший подход', '17,5×8', '']],
-  per: 'за неделю',
-  cycleLabel: 'Цикл нагрузки',
-  cycles: { std: 'Стандартная неделя', strong: 'Усиленная неделя', multi: 'Многоповторная неделя', pms: 'ПМС' },
-  warm: 'Подводящие подходы', work: 'Рабочие подходы', date: '30 мая', noData: 'Нет данных',
-  sum: [['275 кг', 'общий вес'], ['17 кг', '1ПМ (расчёт)']],
-  // Подходы
-  muscles: 'Работа мышц в подходах',
-  mus: [['Ягодицы', 60, '#F28C00'], ['Задняя поверхность бедра', 18, '#3DDBB0'], ['Кор', 10, '#F0626E'], ['Поясница', 7, '#F4C04E']],
-  w: '15', r: '10', unitW: 'кг', unitR: 'раз',
-  timer: '00:08', finish: 'Завершить', stop: 'Стоп', cont: 'Продолжить',
-  winA: 'Динозавр', winB: 'повержен', winText: 'Ты подняла 15 кг и официально стала угрозой Юрского периода',
-  share: 'Поделиться', nextSet: 'К следующему подходу',
-  // RIR
-  R: {
-    label: 'Повторений в запасе (RIR)', what: 'Что такое RIR?', opts: ['0', '1', '2', '3', '4+'],
-    weight: 'Вес', reps: 'Повторения', start: 'Начать подход', save: 'Сохранить', setTime: 'Время подхода', t42: '00:42', t48: '00:48',
-    warmN: 'Подводящий подход', workN: 'Рабочий подход', x: '15 кг × 10', reps10: '10 раз',
-    hint2: 'Около отказа — идеальная зона роста', err: 'Отметь, сколько повторений осталось до отказа',
-    toastT: 'Подход 1 сохранён', toastS: '15 кг × 10 · RIR 2 — около отказа, идеально',
-    sheetT: 'Что такое RIR?', sheetP: 'RIR (Reps in Reserve) — сколько ещё повторений ты могла бы сделать в конце подхода. По нему мы понимаем, насколько близко к отказу ты работаешь.',
-    sheetO: [['0 повторений', 'Больше не могу ни одного — отказ', '0', 'f'], ['1 повторение', 'Могу ещё 1 — около отказа', '1', 'n'], ['2 повторения', 'Могу ещё 2 — около отказа', '2', 'n'], ['3 повторения', 'Могу ещё 3 — далеко от отказа', '3', 'd'], ['4+ повторений', 'Могу ещё 4 и больше — далеко', '4+', 'd']],
-    sheetTip: 'Цель — 1–2 повторения до отказа. В отказ работай только в последнем подходе.', ok: 'Понятно',
-    win: { n: ['2', 'Около отказа — идеальная зона роста'], f: ['0', 'Мощно! Но в отказ лучше только в последнем подходе'], d: ['4+', 'Можно было добавить — следующий подход ближе к отказу'] },
-    zones: [['Отказ · RIR 0', 'f'], ['Около отказа · RIR 1–2', 'n'], ['Далеко · RIR 3–4+', 'd']],
-    close: 'Близость к отказу', perW: 'за неделю', perM: 'за месяц', perT: 'за тренировку', load: 'Оценка нагрузки',
-    noRir: 'Отмечай RIR после каждого подхода — здесь появится анализ: сколько подходов в отказ, около отказа и далеко от него',
-    statsM: [['Подходов всего', '186', ''], ['Повторений', '1 840', ''], ['Средний вес', '15,3', 'кг'], ['Лучший подход', '17,5×8', '']],
-    weeks4: ['1 нед', '2 нед', '3 нед', '4 нед'],
-    // столбики «Близость к отказу»: доли отказ / далеко / около отказа (сверху вниз), 0 — день без тренировки
-    hist: {
-      work: { score: '9/10', z: 'n', title: 'Отличная неделя!', text: '77% подходов — около отказа, а в отказ только последние. Это лучшая зона для роста ягодиц.', tip: 'Так и продолжай. На следующей неделе можно добавить 1–2 кг.', counts: ['5 подходов · 10%', '37 подходов · 77%', '6 подходов · 13%'], bars: [[1.5, 1, 7.5], 0, [1, 1, 8], 0, [1, 1, 8], 0, [1, 1.5, 7.5]] },
-      far: { score: '6/10', z: 'd', title: '1/3 работы не выполнена', text: '16 из 48 подходов далеко от отказа — так ты будешь долго растить ягодицы.', tip: 'Сфокусируйся на работе около отказа: заканчивай подход, когда остаётся 1–2 повторения.', counts: ['4 подхода · 8%', '28 подходов · 58%', '16 подходов · 33%'], bars: [[0.6, 4, 5.4], 0, [0.6, 3.4, 6], 0, [0.6, 2.6, 6.8], 0, [0.6, 3.4, 6]] },
-      fail: { score: '5/10', z: 'f', title: 'Почти все подходы в отказ', text: 'Это, конечно, здорово, рост будет. Но твоя нервная система скоро откажет.', tip: 'Работай в отказ только в последнем подходе. В остальных хватит 1–2 повторений до отказа.', counts: ['34 подхода · 71%', '12 подходов · 25%', '2 подхода · 4%'], bars: [[7.4, 0, 2.6], 0, [6.4, 0.8, 2.8], 0, [7.2, 0, 2.8], 0, [6.6, 0.8, 2.6]] },
-      month: { score: '9/10', z: 'n', title: 'Отличный месяц!', text: '77% подходов — около отказа, а в отказ только последние. Это лучшая зона для роста ягодиц.', tip: 'Так и продолжай. В следующем месяце можно постепенно добавлять вес.', counts: ['22 подхода · 12%', '144 подхода · 77%', '20 подходов · 11%'], bars: [[1.2, 0.8, 8], [0.6, 0.8, 8.6], [1.2, 1.4, 7.4], [0.6, 0.6, 6.2]] }
-    },
-    sumTitle: 'Итоги тренировки',
-    sumStats: [['Упражнений', '4'], ['Подходов', '16'], ['Повторений', '188'], ['Тоннаж', '2 450 кг']],
-    sum: {
-      ok: { t: 'Сегодня ты молодец, всё сделала!', s: 'Отличная тренировка: почти все подходы около отказа', counts: ['2 подхода', '12 подходов', '2 подхода'], bar: [2, 12, 2], score: '9/10', z: 'n', title: 'Идеальная нагрузка', text: 'В отказ — только последние подходы, остальные за 1–2 повторения до него. Так ягодицы растут быстрее всего.', tags: [['RIR 1–2', 'n'], ['RIR 1–2', 'n'], ['RIR 1–2', 'n'], ['RIR 1–2', 'n']] },
-      far: { t: 'Треть работы не выполнена', s: 'Тренировка засчитана, но можно было сильнее', counts: ['1 подход', '9 подходов', '6 подходов'], bar: [1, 9, 6], score: '6/10', z: 'd', title: 'Много подходов далеко от отказа', text: '6 из 16 подходов — с запасом 3+ повторения. Так ты будешь долго растить ягодицы. Сфокусируйся на работе около отказа.', tags: [['RIR 1–2', 'n'], ['RIR 1–2', 'n'], ['RIR 3+', 'd'], ['RIR 3+', 'd']] },
-      fail: { t: 'Мощно, но это перебор', s: 'Почти все подходы — до полного отказа', counts: ['12 подходов', '3 подхода', '1 подход'], bar: [12, 3, 1], score: '5/10', z: 'f', title: 'Нервная система скоро откажет', text: 'Рост будет, но так ты быстро перегоришь. Работай в отказ только в последнем подходе, в остальных хватит 1–2 повторений до отказа.', tags: [['RIR 0', 'f'], ['RIR 0', 'f'], ['RIR 0', 'f'], ['RIR 0', 'f']] }
-    },
-    exHead: 'Упражнения', done: 'Готово',
-    exList: [['Ягодичный мост', '4 подхода · 40 раз · 60 кг'], ['Румынская тяга', '4 подхода · 40 раз · 40 кг'], ['Выпады назад', '4 подхода · 48 раз · 12 кг'], ['Отведение бедра', '4 подхода · 60 раз · 25 кг']]
-  }
+  title: 'Тренировка', warm: 'Подводящие подходы', work: 'Рабочие подходы', warmN: 'Подводящий подход', workN: 'Рабочий подход',
+  kg: 'кг', reps: 'раз', weight: 'Вес', repsL: 'Повторения', prev: 'Прошлая тренировка', next: 'К следующему подходу',
+  tech: 'Техника', hist: 'История', repl: 'Заменить упражнение', comm: 'Комментарий',
+  rir: 'Повторений в запасе (RIR)', what: 'Что такое RIR?', save: 'Сохранить', err: 'Отметь, сколько повторений осталось до отказа',
+  rirOpts: ['0', '1', '2', '3', '4+'],
+  rirHint: { n: 'Около отказа — идеальная зона роста', f: 'Мощно! Но в отказ лучше только в последнем подходе', d: 'Можно было добавить — следующий подход ближе к отказу' },
+  whatP: 'RIR (Reps in Reserve) — сколько ещё повторений ты могла бы сделать в конце подхода. По нему мы понимаем, насколько близко к отказу ты работаешь.',
+  whatO: [['0', 'Больше не могу ни одного — отказ'], ['1', 'Могу ещё 1 — около отказа'], ['2', 'Могу ещё 2 — около отказа'], ['3', 'Могу ещё 3 — далеко от отказа'], ['4+', 'Могу ещё 4 и больше — далеко']],
+  whatTip: 'Цель — 1–2 повторения до отказа. В отказ работай только в последнем подходе.', ok: 'Понятно',
+  dino: 'Динозавр повержен', dinoP: (w) => `Ты подняла ${w} кг и официально стала угрозой Юрского периода`,
+  caption: 'Лягте на скамью и возьмите гантели в руки.', muscles: 'Работа мышц в подходах',
+  mus: [['Ягодицы', 60], ['Задняя поверхность бедра', 18], ['Кор', 10], ['Поясница', 7]],
+  replBtn: 'Заменить', replTag: 'Исходное',
+  replL: [['Ягодичный мост', 'p-bridge'], ['Ягодичный мост в тренажёре', 'p-gym'], ['Мост на одной ноге с гантелью', 'p-bench'], ['Отведение бедра в кроссовере', 'p-squat']],
+  commT: 'Добавить текстовый комментарий к упражнению', commH: 'Введите комментарий', commP: 'Добавленный вами комментарий будет отображаться при повторном прохождении данного упражнения', add: 'Добавить',
+  per: ['Неделя', 'Месяц', 'Все время'], ton: 'Тоннаж за тренировку',
+  stats: [['Подходов всего', '48'], ['Повторений', '462'], ['Средний вес', '15,3 кг'], ['Лучший подход', '17,5×8']],
+  days: ['07.06', '08.06', '09.06', '10.06', '11.06', '12.06', '13.06'], close: 'Близость к отказу',
+  zones: ['Отказ · RIR 0', 'Около отказа · RIR 1–2', 'Далеко · RIR 3–4+'], zc: ['5 подходов · 10%', '37 подходов · 77%', '6 подходов · 13%'],
+  zt: 'Отличная неделя!', zp: '77% подходов — около отказа, а в отказ только последние. Это лучшая зона для роста ягодиц.',
+  cyc: 'Цикл нагрузки', cycV: 'Стандартная неделя', sum: [['275 кг', 'общий вес'], ['17 кг', '1ПМ (расчёт)']],
+  end: 'Завершить', cancel: 'Отменить тренировку', sumT: 'Итоги тренировки', share: 'Поделиться', done: 'Готово', exs: 'Упражнения',
+  fin: { ok: ['Сегодня ты молодец, всё сделала!', 'Отличная тренировка: почти все подходы около отказа', '9/10', 'Идеальная нагрузка', 'В отказ — только последние подходы, остальные за 1–2 повторения до него. Так ягодицы растут быстрее всего.'],
+    far: ['Треть работы не выполнена', 'Тренировка засчитана, но можно было сильнее', '6/10', 'Много подходов далеко от отказа', 'Так ты будешь долго растить ягодицы. Сфокусируйся на работе около отказа.'],
+    fail: ['Мощно, но это перебор', 'Почти все подходы — до полного отказа', '5/10', 'Нервная система скоро откажет', 'Рост будет, но так ты быстро перегоришь. Работай в отказ только в последнем подходе, в остальных хватит 1–2 повторений до отказа.'] },
+  load: 'Оценка нагрузки'
 };
-
-const VARS = [
-  { id: 'a', name: 'Плитки', desc: 'Каждый блок на своей подложке и в своем цвете: подводящие подходы голубые, рабочие оранжевые, выполненные зеленые. У каждой плитки статистики свой акцент. Фото упражнения — шапкой карточки.' },
-  { id: 'b', name: 'Фото на весь верх', desc: 'Фото упражнения на весь верх экрана, разделы заезжают на него листом. Крупные цифры, график и видео на всю ширину, подходы — списком без лишних рамок.' },
-  { id: 'c', name: 'Панель снизу', desc: 'Упражнение — компактной карточкой с фото слева, вкладки с иконками. Видео высокое, подсказка прямо на видео, кнопки «Назад» и «Дальше» и таймер подхода — в панели внизу экрана, всегда под пальцем. График столбиками, статистика листается карточками, подходы — таблицей.' },
-  { id: 'd', name: 'Лента', desc: 'Название упражнения крупно, фото кружком с числом подходов. Подходы — лентой: номера соединены линией, пройденное отмечается зеленым. Мышцы — по обе стороны фигуры, статистика — списком, история подходов — тоже лентой. Под видео подсказка между круглыми кнопками «Назад» и «Дальше».' },
-  { id: 'e', name: 'Бенто', desc: 'Каждый экран собран мозаикой из плиток разного размера. Фото упражнения — высокой плиткой, рядом название и замена. Статистика — плитками разной величины, подводящие и рабочие подходы в истории — двумя плитками рядом. «Назад» и «Дальше» — большими плитками под видео, мышцы — плитками вокруг фигуры.' },
-];
+const rep = (n, w, r) => Array.from({ length: n }, () => ({ w, r, done: false, rir: null }));
+const program = () => [
+  { n: 'Ягодичный мост', m: 'Ягодицы', p: 'p-bridge', warm: rep(3, 15, 10), work: rep(3, 15, 10) },
+  { n: 'Румынская тяга', m: 'Ягодицы, задняя поверхность бедра', p: 'p-deadlift', warm: [], work: rep(4, 40, 10) },
+  { n: 'Выпады назад', m: 'Ягодицы', p: 'p-lunge', warm: [], work: rep(4, 12, 12) },
+  { n: 'Отведение бедра', m: 'Ягодицы', p: 'p-squat', warm: [], work: rep(4, 25, 15) }
+].map(e => Object.assign(e, { prev: { w: e.work[0].w, r: e.work[0].r }, open: false, rest: 90, note: '' }));
 
 /* ---------- иконки ---------- */
-const sv = (p, cls = 'ic', vb = '0 0 24 24') => `<svg class="${cls}" viewBox="${vb}" aria-hidden="true">${p}</svg>`;
+const sv = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const I = {
-  back: sv('<path d="M15 5l-7 7 7 7"/>'),
-  sync: sv('<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/>'),
-  chev2: sv('<path d="M6 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/>'),
-  cr: sv('<circle cx="12" cy="12" r="9"/><path d="M11 8.5l3.5 3.5-3.5 3.5"/>'),
-  cl: sv('<circle cx="12" cy="12" r="9"/><path d="M13 8.5L9.5 12l3.5 3.5"/>'),
-  arrR: sv('<path d="M9 6l6 6-6 6"/>'),
-  flame: sv('<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.6-5.4 3.9-8.3.5 1.9 1.6 3 2.7 3.6.2-2.4 1.2-4.7 3.2-6.6.2 3.3 3.2 5.6 3.2 10.1 0 4-2.7 7.4-6.5 7.4z"/><path d="M12 21c-1.7 0-2.9-1.2-2.9-2.9 0-1.9 1.6-2.8 2.2-4.4 1.5 1 3.6 2.4 3.6 4.4 0 1.7-1.2 2.9-2.9 2.9z"/>'),
-  play: sv('<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>'),
-  pause: sv('<rect x="7" y="5" width="3.4" height="14" rx="1.2" fill="currentColor"/><rect x="13.6" y="5" width="3.4" height="14" rx="1.2" fill="currentColor"/>'),
-  rw: sv('<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 4.5v3.8h3.8"/>'),
-  ff: sv('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 4.5v3.8h-3.8"/>'),
-  vol: sv('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5"/><path d="M18 7a7.5 7.5 0 0 1 0 10"/>'),
-  full: sv('<path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/>'),
-  pip: sv('<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><rect x="12" y="12" width="6" height="5" rx="1.2" fill="currentColor"/><path d="M7 8l4 4M11 8.5V12H7.5"/>'),
-  min: sv('<path d="M4 9h5V4"/><path d="M20 9h-5V4"/><path d="M4 15h5v5"/><path d="M20 15h-5v5"/>'),
-  repeat: sv('<path d="M5 11V9a3 3 0 0 1 3-3h11l-3-3"/><path d="M19 13v2a3 3 0 0 1-3 3H5l3 3"/>'),
-  check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
-  plus: sv('<path d="M12 5v14M5 12h14"/>'),
-  stop: sv('<rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor"/>'),
-  share: sv('<path d="M12 15V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>'),
-  tabSets: sv('<rect x="3" y="9" width="3" height="6" rx="1"/><rect x="18" y="9" width="3" height="6" rx="1"/><rect x="6" y="7" width="3" height="10" rx="1"/><rect x="15" y="7" width="3" height="10" rx="1"/><path d="M9 12h6"/>'),
-  tabHist: sv('<path d="M4 4v16h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/>'),
-  tabTech: sv('<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/>'),
-  chevD: sv('<path d="M6 9.5l6 6 6-6"/>'),
-  chevU: sv('<path d="M6 14.5l6-6 6 6"/>'),
-  clock: sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
-  x: sv('<path d="M6 6l12 12M18 6L6 18"/>'),
-  dn2: sv('<path d="M7 7l5 5 5-5"/><path d="M7 12.5l5 5 5-5"/>'),
-  // статистика
-  sets: sv('<rect x="3" y="9" width="3" height="6" rx="1"/><rect x="18" y="9" width="3" height="6" rx="1"/><rect x="6" y="7" width="3" height="10" rx="1"/><rect x="15" y="7" width="3" height="10" rx="1"/><path d="M9 12h6"/>'),
-  reps: sv('<circle cx="14" cy="4.5" r="2"/><path d="M8 21l2.5-5 3 2.5V22"/><path d="M6.5 11.5L9 8.5l4 1 2.5 3.5 3 .5"/><path d="M13 9.5l-2.5 6.5"/>'),
-  scale: sv('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0"/><path d="M12 9.5l1-1.5"/>'),
-  best: sv('<path d="M4 7v4M7 5.5v7M7 9h10M17 5.5v7M20 7v4"/><path d="M9 21l1.8-4.5 2.4 1.8V22M10.5 13.5l1.5 2 3 .6"/>'),
-  // циклы нагрузки
-  cStd: sv('<rect x="2.5" y="9" width="3" height="6" rx="1"/><rect x="18.5" y="9" width="3" height="6" rx="1"/><rect x="5.5" y="7" width="3" height="10" rx="1.2"/><rect x="15.5" y="7" width="3" height="10" rx="1.2"/><path d="M8.5 12h7"/>'),
-  cStrong: sv('<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.6-5.4 3.9-8.3.5 1.9 1.6 3 2.7 3.6.2-2.4 1.2-4.7 3.2-6.6.2 3.3 3.2 5.6 3.2 10.1 0 4-2.7 7.4-6.5 7.4z"/>'),
-  cMulti: sv('<path d="M4 6.5h5M4 4.5v4M9 4.5v4"/><path d="M15 15.5h5M15 13.5v4M20 13.5v4"/><path d="M7 11.5l10 0M7 9.5v4M17 9.5v4" transform="rotate(-35 12 11.5)"/>'),
-  cPms: sv('<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>'),
-  sig: '<svg class="sb-i" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>',
-  wifi: '<svg class="sb-i" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5l2.3-2.6a3.3 3.3 0 0 0-4.6 0z"/><path d="M8 4.6c2 0 3.8.8 5.1 2.1l1.4-1.6A9.3 9.3 0 0 0 8 2.5 9.3 9.3 0 0 0 1.5 5.1l1.4 1.6A7.3 7.3 0 0 1 8 4.6z"/></svg>',
+  back: sv('<path d="M15 5l-7 7 7 7"/>'), x: sv('<path d="M6 6l12 12M18 6L6 18"/>'), check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), plus: sv('<path d="M12 5v14M5 12h14"/>'), minus: sv('<path d="M5 12h14"/>'),
+  list: sv('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"/>'),
+  dots: sv('<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="2.8"/>'), chev: sv('<path d="M6 9.5l6 6 6-6"/>'), right: sv('<path d="M9 6l6 6-6 6"/>'),
+  chev2: sv('<path d="M6 6l6 6-6 6" opacity=".5"/><path d="M12 6l6 6-6 6"/>'),
+  clock: sv('<circle cx="12" cy="13" r="8"/><path d="M12 9v4.2l2.6 1.6M9.5 2.5h5"/>'), play: sv('<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>'),
+  pause: sv('<rect x="7" y="5" width="3.4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.6" y="5" width="3.4" height="14" rx="1.2" fill="currentColor" stroke="none"/>'),
+  tech: sv('<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/>'), hist: sv('<path d="M4 4v16h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/>'),
+  swap: sv('<path d="M7 4L3.5 7.5 7 11"/><path d="M4 7.5h15"/><path d="M17 13l3.5 3.5L17 20"/><path d="M20 16.5H5"/>'), note: sv('<path d="M5 5h14v11H11l-4 3.5V16H5z"/>'),
+  flame: sv('<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.6-5.4 3.9-8.3.5 1.9 1.6 3 2.7 3.6.2-2.4 1.2-4.7 3.2-6.6.2 3.3 3.2 5.6 3.2 10.1 0 4-2.7 7.4-6.5 7.4z"/>'),
+  rw: sv('<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 4.5v3.8h3.8"/>'), ff: sv('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 4.5v3.8h-3.8"/>'),
+  grip: sv('<path d="M5 9h14M5 15h14"/>'), del: sv('<path d="M9 6h11v12H9l-5.5-6z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>'),
+  sig: '<svg class="sb-i" viewBox="0 0 18 12" aria-hidden="true"><rect y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" width="3" height="12" rx=".8"/></svg>',
   bat: '<svg class="sb-b" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.2"/><path d="M25 4.5v4c.8-.3 1.5-1 1.5-2s-.7-1.7-1.5-2z" opacity=".5"/></svg>'
 };
-const CYC = { std: ['cStd', 'cyc-standard'], strong: ['cStrong', 'cyc-strong'], multi: ['cMulti', 'cyc-multi'], pms: ['cPms', 'cyc-pms'] };
+const nf = (n) => String(Math.round(n * 100) / 100).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const mmss = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.max(0, s) % 60).padStart(2, '0');
+const mss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const zone = (r) => r === '0' ? 'f' : r === '1' || r === '2' ? 'n' : 'd';
+const img = (p) => `style="background-image:url(img/${p}.jpg)"`;
+const pl = (n) => n % 10 === 1 && n % 100 !== 11 ? 'подход' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 > 20) ? 'подхода' : 'подходов';
 
-/* ---------- общие куски ---------- */
-const sbar = () => `<div class="sbar"><b>9:41</b><span>${I.sig}${I.wifi}${I.bat}</span></div>`;
-const nav = (right, title) => `<div class="nav"><span class="ib">${I.back}</span><b>${title || T.title}</b><span class="ib${right ? '' : ' ghost'}">${right ? I.sync : ''}</span></div>`;
-const badge = () => `<span class="badge">${I.flame}${T.setsBadge}</span>`;
-const replBtn = () => `<button class="repl" type="button"><span>${T.replace}</span>${I.chev2}</button>`;
-const tabs = (on) => `<div class="tabs">${T.tabs.map((t, i) => `<button type="button" class="${i === on ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-
-function exCard(v) {
-  return `<div class="exc"><div class="exc-ph"></div><div class="exc-b"><div class="exc-row"><div><h2>${T.ex}</h2><p>${T.target}</p></div>${badge()}</div>${replBtn()}</div></div>`;
-}
-
-// верх экрана + раздел. У варианта B фото на весь верх, раздел — листом поверх
-const tabsIc = (on) => `<div class="tabs tabs-ic">${T.tabs.map((t, i) => `<button type="button" class="${i === on ? 'on' : ''}">${[I.tabSets, I.tabHist, I.tabTech][i]}<span>${t}</span></button>`).join('')}</div>`;
-function screen(v, tab, body, o = {}) {
-  if (v === 'c') {
-    return `${nav(o.right)}<div class="exm"><div class="exm-top"><span class="exm-ph"></span><div class="exm-t"><h2>${T.ex}</h2><p>${T.target}</p>${badge()}</div></div>${replBtn()}</div>${tabsIc(tab)}${body}`;
+/* ---------- телефон ---------- */
+class Phone {
+  constructor(el, v, o = {}) {
+    this.el = el; this.v = v; this.o = o; this.reset();
+    if (o.set) o.set(this.s, this);
+    this.render();
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b && el.contains(b)) { const [a, ...p] = b.dataset.a.split(':'); if (this[a]) this[a](...p.map(x => /^-?\d+$/.test(x) && a !== 'key' && a !== 'rir' ? +x : x)); } else if (this.s.menu != null) { this.s.menu = null; this.render(); } });
+    el.addEventListener('scroll', (e) => this.onScroll(e.target), true);
+    if (o.live) setInterval(() => this.tick(), 1000);
   }
-  if (v === 'd') {
-    const [n, w] = T.setsBadge.split(' ');
-    return `${nav(o.right)}<div class="exd"><div class="exd-t"><h2>${T.ex}</h2><p>${T.target}</p>${replBtn()}</div><div class="exd-ph"><span class="exd-n">${I.flame}<b class="num">${n}</b><small>${w}</small></span></div></div>${tabs(tab)}${body}`;
+  reset() { this.s = { ex: program(), t: 0, ae: 0, edit: null, ask: null, rest: null, sheet: null, menu: null, toast: null, speed: '1', play: false, vp: 0, per: 0, sel: 0, sc: 0 }; }
+  /* данные */
+  all() { return this.s.ex.flatMap(e => [...e.warm, ...e.work]); }
+  ton() { return this.all().filter(x => x.done).reduce((a, x) => a + x.w * x.r, 0); }
+  cur() {
+    const has = (e) => e.work.some(x => !x.done), ex = this.s.ex;
+    let e = ex[this.s.ae] && has(ex[this.s.ae]) ? this.s.ae : ex.findIndex(has);
+    if (e < 0) return null;
+    const wi = ex[e].open ? ex[e].warm.findIndex(x => !x.done) : -1;
+    return wi >= 0 ? { e, k: 'warm', i: wi } : { e, k: 'work', i: ex[e].work.findIndex(x => !x.done) };
   }
-  if (v === 'e') {
-    return `${nav(o.right)}<div class="bento bx-top"><div class="t t-ph">${badge()}</div><div class="t t-name"><h2>${T.ex}</h2><p>${T.target}</p></div><button type="button" class="t t-repl"><i class="t-ic">${I.chev2}</i><span>${T.replace}</span></button></div>${tabs(tab)}${body}`;
+  is(p, e, k, i) { return p && p.e === e && p.k === k && p.i === i; }
+  /* действия */
+  ck(e, k, i) {
+    const x = this.s.ex[e][k][i]; this.s.ae = e; this.s.edit = null; this.s.menu = null;
+    if (x.done) { x.done = false; x.rir = null; if (this.is(this.s.rest, e, k, i)) this.s.rest = null; return this.render(); }
+    if (k === 'work' && x.rir == null) { this.s.ask = { e, k, i }; this.s.rest = null; return this.render('ask'); }
+    this.finish(e, k, i);
   }
-  if (v === 'b') {
-    return `<div class="hero"><div class="hero-ph"></div><div class="hero-nav">${nav(o.right)}</div><div class="hero-b">${badge()}<h2>${T.ex}</h2><p>${T.target}</p>${replBtn()}</div></div><div class="sheet">${tabs(tab)}${body}</div>`;
+  finish(e, k, i) {
+    const E = this.s.ex[e], x = E[k][i]; x.done = true; this.s.ask = null; this.s.edit = null;
+    const left = E.work.some(q => !q.done), more = !!this.cur();
+    this.s.rest = more ? { e, k, i, left: E.rest, total: E.rest, z: k === 'work' ? zone(x.rir) : null } : null;
+    if (k === 'work' && !left) { this.s.toast = x.w; clearTimeout(this.tt); if (this.o.live) this.tt = setTimeout(() => { this.s.toast = null; this.render(); }, 4500); }
+    this.render('cur');
   }
-  return `${nav(o.right)}${exCard(v)}${tabs(tab)}${body}`;
-}
-const phone = (v, inner, over = '', cls = '', focus = '') => `<div class="ph v${v}${cls ? ' ' + cls : ''}"${focus ? ` data-focus="${focus}"` : ''}>${sbar()}<div class="scr">${inner}</div>${over}<i class="home"></i></div>`;
-
-/* ---------- Техника ---------- */
-function video(v) {
-  return `<div class="vid"><div class="vid-ph"></div><span class="vid-fs">${I.pip}</span>
-    <div class="vid-c"><i>${I.rw}</i><i class="pl">${I.play}</i><i>${I.ff}</i></div>
-    <div class="vid-bar"><span>${T.vtime}</span>${I.vol}<span class="sp"></span>${I.full}</div><div class="vid-pr"><i></i></div></div>`;
-}
-function techBody(v, st) {
-  return `<div class="tech">${video(v)}<p class="cap">${T.caption}</p>
-    <div class="navb"><button type="button" class="bk${st === 2 ? ' on' : ''}"${st < 2 ? ' disabled' : ''}>${I.cl}<span>${T.back}</span></button><button type="button" class="nx${st >= 1 ? ' on' : ''}"${st < 1 ? ' disabled' : ''}><span>${T.next}</span>${I.cr}</button></div></div>`;
-}
-const navBtns = (st) => `<button type="button" class="bk${st === 2 ? ' on' : ''}"${st < 2 ? ' disabled' : ''}>${I.cl}<span>${T.back}</span></button><button type="button" class="nx${st >= 1 ? ' on' : ''}"${st < 1 ? ' disabled' : ''}><span>${T.next}</span>${I.cr}</button>`;
-// C: подсказка на видео, кнопки — в панели внизу экрана
-const techC = () => `<div class="tech"><div class="vid tall"><div class="vid-ph"></div><span class="vid-fs">${I.pip}</span><div class="vid-c"><i>${I.rw}</i><i class="pl">${I.play}</i><i>${I.ff}</i></div><p class="vcap">${T.caption}</p><div class="vid-bar"><span>${T.vtime}</span>${I.vol}<span class="sp"></span>${I.full}</div><div class="vid-pr"><i></i></div></div></div>`;
-const dockNav = (st) => `<div class="dock navb">${navBtns(st)}</div>`;
-// D: подсказка между круглыми кнопками
-const techD = (st) => `<div class="tech">${video('d')}<div class="stepnav"><button type="button" class="sn bk${st === 2 ? ' on' : ''}"${st < 2 ? ' disabled' : ''}><i>${I.back}</i><span>${T.back}</span></button><p class="cap">${T.caption}</p><button type="button" class="sn nx${st >= 1 ? ' on' : ''}"${st < 1 ? ' disabled' : ''}><i>${I.arrR}</i><span>${T.next}</span></button></div></div>`;
-const techE = (st) => `<div class="bento bx-tech"><div class="t-vid">${video('e')}</div><p class="t t-cap">${T.caption}</p><button type="button" class="t t-nav bk${st === 2 ? ' on' : ''}"${st < 2 ? ' disabled' : ''}><i class="t-ic">${I.back}</i><span>${T.back}</span></button><button type="button" class="t t-nav nx${st >= 1 ? ' on' : ''}"${st < 1 ? ' disabled' : ''}><i class="t-ic">${I.arrR}</i><span>${T.next}</span></button></div>`;
-function tech(v, st) {
-  if (v === 'e') return phone(v, screen(v, 2, techE(st)));
-  if (v === 'c') return phone(v, screen(v, 2, techC()), dockNav(st), 'has-dock');
-  if (v === 'd') return phone(v, screen(v, 2, techD(st)));
-  return phone(v, screen(v, 2, techBody(v, st)));
-}
-function fullVideo(v) {
-  return `<div class="ph v${v} fs">${sbar()}<div class="fs-ph"></div><span class="fs-min">${I.pip}</span>
-    <div class="fs-b"><b class="fs-t">${T.fsTitle}</b><div class="fs-pr"><i></i></div><div class="fs-tm"><span>${T.fsCur}</span><span>${T.fsDur}</span></div>
-    <div class="fs-c"><i>${I.repeat}</i><i>${I.cl}</i><i class="pl">${I.pause}</i><i>${I.cr}</i><i>${I.vol}</i></div></div><i class="home"></i></div>`;
-}
-function replSheet(v, sel) {
-  const items = T.repl.map((n, i) => `<label class="ri${i === sel ? ' on' : ''}"><span class="ri-th" style="background-image:url(img/ex${i + 1}.jpg)"></span><span class="ri-t"><b>${n}</b><small>${T.target}</small>${i === 0 ? `<em>${T.replTag}</em>` : ''}</span><i class="radio"></i></label>`).join('');
-  return `<div class="dim"></div><div class="bs"><i class="grab"></i><h3>${T.replTitle}</h3><div class="rl">${items}</div><button type="button" class="big${sel > 0 ? ' on' : ''}"${sel > 0 ? '' : ' disabled'}>${T.replBtn}</button></div>`;
-}
-function repl(v, sel) {
-  if (v === 'e') return phone(v, screen(v, 2, techE(0)), replSheet(v, sel), 'has-bs');
-  if (v === 'c') return phone(v, screen(v, 2, techC()), dockNav(0) + replSheet(v, sel), 'has-bs has-dock');
-  if (v === 'd') return phone(v, screen(v, 2, techD(0)), replSheet(v, sel), 'has-bs');
-  return phone(v, screen(v, 2, techBody(v, 0)), replSheet(v, sel), 'has-bs');
-}
-
-/* ---------- История ---------- */
-function smooth(p) {
-  let d = `M${p[0][0]},${p[0][1]}`;
-  for (let i = 0; i < p.length - 1; i++) {
-    const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
-    d += ` C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)},${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)},${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0]},${c[1]}`;
+  rir(r) {
+    const q = this.s.ask || this.s.edit; if (!q) return; const x = this.s.ex[q.e][q.k][q.i]; x.rir = r; this.s.err = false;
+    if (this.s.ask) return this.finish(q.e, q.k, q.i);
+    this.render();
   }
-  return d;
+  ed(e, k, i, f) { this.s.ae = e; this.s.menu = null; this.s.ask = null; this.s.err = false; this.s.edit = { e, k, i, f, fresh: true, buf: null }; this.render('edit'); }
+  put(f, val) {
+    const q = this.s.edit, set = this.s.ex[q.e][q.k], old = set[q.i][f]; set[q.i][f] = val;
+    for (let j = q.i + 1; j < set.length; j++) if (!set[j].done && set[j][f] === old) set[j][f] = val;
+  }
+  key(c) {
+    const q = this.s.edit; let b = q.buf == null ? '' : q.buf;
+    if (q.fresh) { b = c === '<' ? String(this.s.ex[q.e][q.k][q.i][q.f]).replace('.', ',') : ''; q.fresh = false; }
+    if (c === '<') b = b.slice(0, -1); else if (c === ',') { if (q.f === 'w' && b && !b.includes(',')) b += ','; } else if (b.length < 5) b += c;
+    q.buf = b; this.put(q.f, parseFloat(b.replace(',', '.')) || 0); this.render();
+  }
+  nextf() { const q = this.s.edit; if (q.f === 'w') return this.ed(q.e, q.k, q.i, 'r'); this.saveSet(); }
+  saveSet() { const q = this.s.edit, x = this.s.ex[q.e][q.k][q.i]; if (x.done) { this.s.edit = null; return this.render(); } if (q.k === 'work' && x.rir == null) { this.s.err = true; return this.render(); } this.finish(q.e, q.k, q.i); }
+  step(f, d) { const q = this.s.edit, x = this.s.ex[q.e][q.k][q.i]; this.put(f, Math.max(0, x[f] + (f === 'w' ? d * 2.5 : d))); q.buf = null; q.fresh = true; this.render(); }
+  closeEdit() { this.s.edit = null; this.s.ask = null; this.render(); }
+  warm(e) { this.s.ex[e].open = !this.s.ex[e].open; this.s.ae = e; this.render(); }
+  addSet(e, k) { const a = this.s.ex[e][k], l = a[a.length - 1]; a.push({ w: l.w, r: l.r, done: false, rir: null }); this.render(); }
+  restBy(d) { const r = this.s.rest; r.left = Math.max(1, r.left + d); r.total = Math.max(r.total, r.left); this.render(); }
+  restX() { this.s.rest = null; this.render(); }
+  restSet(e) { const a = [60, 90, 120, 180], E = this.s.ex[e]; E.rest = a[(a.indexOf(E.rest) + 1) % a.length]; this.render(); }
+  openMenu(e) { this.s.menu = this.s.menu === e ? null : e; this.render(); }
+  open(t, e) { this.s.back = t === 'what' ? this.s.sheet : null; this.s.sheet = { t, e: e == null ? (this.s.sheet ? this.s.sheet.e : 0) : e }; this.s.menu = null; if (t === 'repl') this.s.sel = 0; this.render(); }
+  shut() { this.s.sheet = this.s.back || null; this.s.back = null; this.s.play = false; this.render(); }
+  setSpeed(x) { this.s.speed = x; this.render(); }
+  toggle() { this.s.play = !this.s.play; this.render(); }
+  setPer(i) { this.s.per = i; this.render(); }
+  pick(i) { this.s.sel = i; this.render(); }
+  doRepl() { const E = this.s.ex[this.s.sheet.e], r = T.replL[this.s.sel]; E.n = r[0]; E.p = r[1]; this.shut(); }
+  doNote() { this.s.ex[this.s.sheet.e].note = this.el.querySelector('textarea').value.trim(); this.shut(); }
+  jump(e) { this.s.sheet = null; this.render(); this.to(e, true); }
+  go() { const c = this.cur(); if (c) { this.reveal(`[data-row="${c.e}-${c.k}-${c.i}"]`, true); } }
+  end() { this.s.sheet = { t: 'sum' }; this.s.rest = null; this.s.ask = null; this.s.edit = null; this.render(); }
+  again() { this.reset(); this.render(); }
+  hideToast() { this.s.toast = null; this.render(); }
+  tick() {
+    const s = this.s; if (!this.el.offsetParent || (s.sheet && s.sheet.t === 'sum')) return; s.t++;
+    this.el.querySelectorAll('[data-t]').forEach(n => { n.textContent = mmss(s.t); });
+    if (s.play) { s.vp = (s.vp + parseFloat(s.speed) * 10) % 100; const b = this.el.querySelector('[data-vp]'); if (b) b.style.width = s.vp + '%'; }
+    if (s.rest) { s.rest.left--; if (s.rest.left <= 0) { s.rest = null; return this.render(); }
+      this.el.querySelectorAll('[data-r]').forEach(n => { n.textContent = mmss(s.rest.left); }); this.el.querySelectorAll('[data-rw]').forEach(n => { n.style.width = 100 * s.rest.left / s.rest.total + '%'; }); }
+  }
+  /* прокрутка */
+  onScroll(sc) {
+    if (!sc.classList || !sc.classList.contains('scr')) return; this.s.sc = sc.scrollTop; this.el.classList.toggle('mini', sc.scrollTop > 28);
+    if (this.v === 2) { let c = 0; const top = sc.getBoundingClientRect().top + 230; sc.querySelectorAll('.exs').forEach((n, i) => { if (n.getBoundingClientRect().top < top) c = i; }); if (sc.scrollTop + sc.clientHeight > sc.scrollHeight - 30) c = this.s.ex.length - 1; this.el.querySelectorAll('.th').forEach((n, i) => n.classList.toggle('on', i === c)); }
+  }
+  to(e, sm) { const sc = this.el.querySelector('.scr'), n = sc.querySelectorAll('.exs')[e]; sc.scrollTo({ top: n.offsetTop - (this.v === 2 ? 204 : 130), behavior: sm ? 'smooth' : 'auto' }); }
+  reveal(sel, sm) {
+    const sc = this.el.querySelector('.scr'), n = sc && sc.querySelector(sel); if (!n) return;
+    const a = sc.getBoundingClientRect(), b = n.getBoundingClientRect(), bot = this.el.querySelector('.dock'), top = this.v === 2 ? 190 : 126, low = bot ? bot.offsetHeight : 40, k = a.height / sc.offsetHeight || 1;
+    const y = (b.top - a.top) / k, h = b.height / k;
+    if (y < top + 8 || y + h > sc.offsetHeight - low - 16) sc.scrollTo({ top: sc.scrollTop + y - top - Math.max(20, (sc.offsetHeight - low - top) / 2 - h), behavior: sm ? 'smooth' : 'auto' });
+  }
+  /* сборка */
+  render(foc) {
+    const s = this.s, old = this.el.querySelector('.scr'), keep = old ? old.scrollTop : s.sc, key = s.sheet ? s.sheet.t : s.edit ? 'edit' : s.ask ? 'ask' : '';
+    const v = this.v, sum = s.sheet && s.sheet.t === 'sum';
+    this.el.className = `ph v${v}${this.o.tall ? ' tall' : ''}${keep > 28 && !sum ? ' mini' : ''}${key && key !== this.k ? ' fresh' : ''}`; this.k = key;
+    const bar = `<div class="sbar"><b>9:41</b><span>${I.sig}${I.bat}</span></div>`;
+    if (sum) { this.el.innerHTML = bar + this.summary() + '<i class="home"></i>'; return; }
+    const list = s.ex.map((e, i) => v === 1 ? this.card(e, i) : this.sect(e, i)).join('');
+    const foot = `<div class="fin"><button type="button" class="btn o" data-a="end">${T.end}</button><button type="button" class="btn t" data-a="again">${T.cancel}</button></div>`;
+    this.el.innerHTML = `${bar}${v === 1 ? this.head1() : this.head2()}<div class="scr">${list}${foot}</div>${this.dock()}${this.toast()}${this.sheet()}<i class="home"></i>`;
+    const sc = this.el.querySelector('.scr'); if (!this.o.tall) sc.scrollTop = keep;
+    if (foc === 'edit' && s.edit) this.reveal(`[data-row="${s.edit.e}-${s.edit.k}-${s.edit.i}"]`);
+    if (foc === 'ask' && s.ask) this.reveal(`[data-row="${s.ask.e}-${s.ask.k}-${s.ask.i}"]`);
+    if (foc === 'cur') { const c = this.cur(); if (c) this.reveal(`[data-row="${c.e}-${c.k}-${c.i}"]`, true); }
+    if (v === 2) { if (this.o.tall) this.el.querySelector('.th').classList.add('on'); else this.onScroll(sc); }
+  }
+  segs() { return `<div class="segs">${this.s.ex.map(e => `<i><b style="width:${100 * e.work.filter(x => x.done).length / e.work.length}%"></b></i>`).join('')}</div>`; }
+  head1() {
+    const a = this.all(), d = a.filter(x => x.done).length;
+    return `<header class="hd"><div class="hd-r"><button type="button" class="ib" aria-label="Назад">${I.back}</button><div class="hd-t"><b>${T.title}</b><small><span data-t>${mmss(this.s.t)}</span> · ${nf(this.ton())} кг · ${d} из ${a.length}</small></div><button type="button" class="ib w" data-a="open:list">${I.list}<span>${T.exs}</span></button></div>
+      <div class="hd-s"><div><small>Время</small><b data-t>${mmss(this.s.t)}</b></div><div><small>Тоннаж</small><b>${nf(this.ton())} кг</b></div><div><small>Подходы</small><b>${d} из ${a.length}</b></div></div>${this.segs()}</header>`;
+  }
+  head2() {
+    return `<header class="hd"><div class="hd-r"><button type="button" class="ib" aria-label="Назад">${I.back}</button><div class="hd-t"><b>${T.title}</b></div><span class="tm">${I.clock}<b data-t>${mmss(this.s.t)}</b></span></div>
+      <div class="ths">${this.s.ex.map((e, i) => { const ok = e.work.every(x => x.done); return `<button type="button" class="th${ok ? ' ok' : ''}" data-a="jump:${i}" aria-label="${e.n}"><span class="th-p" ${img(e.p)}>${ok ? `<i>${I.check}</i>` : ''}</span><span class="th-s">${e.work.map(x => `<i class="${x.done ? 'd' : ''}"></i>`).join('')}</span></button>`; }).join('')}</div></header>`;
+  }
+  val(x, f, e, k, i) { const q = this.s.edit; return this.is(q, e, k, i) && q.f === f && q.buf != null ? (q.buf || '') : nf(x[f]); }
+  row(x, e, k, i) {
+    const c = this.is(this.cur(), e, k, i), q = this.s.edit, ask = this.is(this.s.ask, e, k, i), id = `${e}:${k}:${i}`, on = (f) => this.v === 1 && this.is(q, e, k, i) && q.f === f ? ' on' : '';
+    const cls = `row${x.done ? ' done' : c || ask ? ' cur' : ''}${this.is(q, e, k, i) || ask ? ' act' : ''}`;
+    const chk = `<button type="button" class="ck" data-a="ck:${id}" aria-label="Готово">${I.check}</button>`;
+    if (this.v === 1) return `<div class="${cls}" data-row="${e}-${k}-${i}"><i class="no">${i + 1}</i><button type="button" class="f${on('w')}" data-a="ed:${id}:w"><b>${this.val(x, 'w', e, k, i)}</b><small>${T.kg}</small></button><button type="button" class="f${on('r')}" data-a="ed:${id}:r"><b>${this.val(x, 'r', e, k, i)}</b><small>${T.reps}</small>${x.rir != null ? `<em class="r-${zone(x.rir)}">RIR ${x.rir}</em>` : ''}</button>${chk}</div>`;
+    const ri = ask ? `<div class="inl"><small>${T.rir}</small>${this.chips(null)}</div>` : '';
+    const rs = this.is(this.s.rest, e, k, i) ? `<div class="rin"><i data-rw style="width:${100 * this.s.rest.left / this.s.rest.total}%"></i><span>Отдых</span><b data-r>${mmss(this.s.rest.left)}</b><button type="button" data-a="restBy:-15">−15</button><button type="button" data-a="restBy:15">+15</button><button type="button" class="rx" data-a="restX" aria-label="Закрыть">${I.x}</button></div>` : '';
+    return `<div class="${cls}" data-row="${e}-${k}-${i}"><div class="rw"><i class="no">${i + 1}</i><button type="button" class="f" data-a="ed:${id}:w"><b>${nf(x.w)}</b></button><button type="button" class="f" data-a="ed:${id}:r"><b>${nf(x.r)}</b>${x.rir != null ? `<em class="r-${zone(x.rir)}">RIR ${x.rir}</em>` : ''}</button>${chk}</div>${ri}</div>${rs}`;
+  }
+  chips(sel) { return `<div class="chs">${T.rirOpts.map(o => `<button type="button" class="${sel === o ? 'on' : ''}" data-a="rir:${o}">${o}</button>`).join('')}</div>`; }
+  warmBlock(e, i) {
+    if (!e.warm.length) return ''; const d = e.warm.filter(x => x.done).length;
+    return `<div class="wm${e.open ? ' op' : ''}"><button type="button" class="wm-h" data-a="warm:${i}"><span>${T.warm}</span><em class="${d === e.warm.length ? 'ok' : ''}">${d} из ${e.warm.length}</em>${I.chev}</button>${e.open ? `<div class="rows">${e.warm.map((x, j) => this.row(x, i, 'warm', j)).join('')}</div>` : ''}</div>`;
+  }
+  foot(e, i) { return `<div class="cf"><button type="button" data-a="addSet:${i}:work">${I.plus}<span>Подход</span></button><button type="button" data-a="restSet:${i}">${I.clock}<span>Отдых ${mss(e.rest)}</span></button></div>`; }
+  prev(e) { return `<p class="pv">${T.prev}: <b>${nf(e.prev.w)} кг × ${e.prev.r}</b></p>`; }
+  card(e, i) {
+    const m = this.s.menu === i ? `<div class="menu"><button type="button" data-a="open:tech:${i}">${I.tech}${T.tech}</button><button type="button" data-a="open:hist:${i}">${I.hist}${T.hist}</button><button type="button" data-a="open:repl:${i}">${I.swap}${T.repl}</button><button type="button" data-a="open:note:${i}">${I.note}${T.comm}</button></div>` : '';
+    return `<section class="exs card"><div class="ch"><button type="button" class="pic" data-a="open:tech:${i}" aria-label="${T.tech}" ${img(e.p)}><i>${I.play}</i></button><div class="ch-t"><h3>${e.n}</h3><p>${e.m}</p></div><button type="button" class="ib s" data-a="openMenu:${i}" aria-label="Меню">${I.dots}</button>${m}</div>
+      <div class="cb">${e.note ? `<p class="nt">${I.note}<span></span></p>`.replace('<span></span>', `<span>${e.note.replace(/[<>&]/g, '')}</span>`) : ''}${this.warmBlock(e, i)}${this.prev(e)}<div class="rows">${e.work.map((x, j) => this.row(x, i, 'work', j)).join('')}</div></div>${this.foot(e, i)}</section>`;
+  }
+  sect(e, i) {
+    return `<section class="exs sc2"><div class="s2h"><div><h3>${e.n}</h3><p>${e.m}</p>${this.prev(e)}</div><button type="button" class="pic" data-a="open:tech:${i}" aria-label="${T.tech}" ${img(e.p)}></button></div>
+      <div class="tb2"><button type="button" data-a="open:tech:${i}">${T.tech}</button><button type="button" data-a="open:hist:${i}">${T.hist}</button><button type="button" data-a="open:repl:${i}">${T.replBtn}</button></div>
+      <div class="tbl">${this.warmBlock(e, i)}<div class="cap"><span>№</span><span>${T.weight}, кг</span><span>${T.repsL}</span></div><div class="rows">${e.work.map((x, j) => this.row(x, i, 'work', j)).join('')}</div>${this.foot(e, i)}</div></section>`;
+  }
+  dock() {
+    const s = this.s, q = s.edit; if (this.o.tall) return '';
+    if (this.v === 1) {
+      if (q) {
+        const x = s.ex[q.e][q.k][q.i], E = s.ex[q.e];
+        const top = q.k === 'work' && q.f === 'r' ? `<div class="kb-t${s.err ? ' er' : ''}"><button type="button" class="wh" data-a="open:what">${s.err ? T.err : T.rir}</button>${this.chips(x.rir)}</div>` : `<div class="kb-t p">${this.prev(E)}${q.f === 'w' ? `<button type="button" data-a="step:w:-1">−2,5</button><button type="button" data-a="step:w:1">+2,5</button>` : ''}</div>`;
+        return `<div class="dock kb">${top}<div class="keys">${['1', '2', '3', '<', '4', '5', '6', 'v', '7', '8', '9', 'ok', q.f === 'w' ? ',' : '', '0', ''].map(c => c === '' ? '<i></i>' : c === '<' ? `<button type="button" class="g" data-a="key:<" aria-label="Стереть">${I.del}</button>` : c === 'v' ? `<button type="button" class="g" data-a="closeEdit" aria-label="Скрыть">${I.chev}</button>` : c === 'ok' ? `<button type="button" class="ok" data-a="nextf" aria-label="Дальше">${q.f === 'w' ? I.right : I.check}</button>` : `<button type="button" data-a="key:${c}">${c}</button>`).join('')}</div></div>`;
+      }
+      if (s.ask) return `<div class="dock askd"><div class="ask-h"><b>${T.rir}</b><button type="button" class="lk" data-a="open:what">${T.what}</button></div>${this.chips(null)}</div>`;
+      if (s.rest) return `<div class="dock rest"><i class="rl"><b data-rw style="width:${100 * s.rest.left / s.rest.total}%"></b></i><div class="rr"><div><small>Отдых</small><b class="rt" data-r>${mmss(s.rest.left)}</b></div><button type="button" data-a="restBy:-15">−15 сек</button><button type="button" data-a="restBy:15">+15 сек</button><button type="button" class="ib" data-a="restX" aria-label="Закрыть">${I.x}</button></div>${s.rest.z ? `<p>${T.rirHint[s.rest.z]}</p>` : ''}</div>`;
+      return '';
+    }
+    if (q) {
+      const x = s.ex[q.e][q.k][q.i], st = (f, l, u) => `<div class="stp"><small>${l}</small><div><button type="button" data-a="step:${f}:-1" aria-label="Меньше">${I.minus}</button><b>${nf(x[f])}<small>${u}</small></b><button type="button" data-a="step:${f}:1" aria-label="Больше">${I.plus}</button></div></div>`;
+      return `<div class="dock pan"><i class="grab"></i><div class="sh-h"><h3>${q.k === 'work' ? T.workN : T.warmN} ${q.i + 1}</h3><button type="button" class="ib" data-a="closeEdit" aria-label="Закрыть">${I.x}</button></div>${st('w', T.weight, T.kg)}${st('r', T.repsL, T.reps)}${q.k === 'work' ? `<div class="ask-h${s.err ? ' er' : ''}"><b>${s.err ? T.err : T.rir}</b>${s.err ? '' : `<button type="button" class="lk" data-a="open:what">${T.what}</button>`}</div>${this.chips(x.rir)}` : ''}<button type="button" class="btn o" data-a="saveSet">${T.save}</button></div>`;
+    }
+    const a = this.all(), d = a.filter(x => x.done).length;
+    return `<div class="dock bar"><div class="bar-in"><div><b>${nf(this.ton())} кг</b><small>${d} из ${a.length} подходов</small></div>${this.cur() ? `<button type="button" data-a="go">${T.next}</button>` : `<button type="button" data-a="end">${T.end}</button>`}</div></div>`;
+  }
+  toast() { return this.s.toast == null ? '' : `<button type="button" class="toast" data-a="hideToast"><span></span><div><b>${T.dino}</b><small>${T.dinoP(nf(this.s.toast))}</small></div></button>`; }
+  /* шторки */
+  sheet() {
+    const s = this.s, q = s.sheet; if (!q || this.o.tall) return ''; const E = s.ex[q.e || 0];
+    const wrap = (t, b, cls = '') => `<div class="dim" data-a="shut"></div><div class="sh ${cls}"><i class="grab"></i><div class="sh-h"><h3>${t}</h3><button type="button" class="ib" data-a="shut" aria-label="Закрыть">${I.x}</button></div>${b}</div>`;
+    if (q.t === 'what') return wrap(T.what, `<p class="p">${T.whatP}</p><div class="wo">${T.whatO.map(o => `<div><b>${o[0]}</b><span>${o[1]}</span></div>`).join('')}</div><p class="tip">${T.whatTip}</p><button type="button" class="btn o" data-a="shut">${T.ok}</button>`);
+    if (q.t === 'repl') return wrap(T.repl, `<div class="rl2">${T.replL.map((r, i) => `<button type="button" class="ri${s.sel === i ? ' on' : ''}" data-a="pick:${i}"><span ${img(r[1])}></span><div><b>${r[0]}</b><small>${i ? 'Ягодицы' : T.replTag}</small></div><i></i></button>`).join('')}</div><button type="button" class="btn o${s.sel ? '' : ' off'}" ${s.sel ? 'data-a="doRepl"' : 'disabled'}>${T.replBtn}</button>`);
+    if (q.t === 'note') return wrap(T.comm, `<p class="p">${T.commP}</p><textarea placeholder="${T.commH}" maxlength="400">${E.note}</textarea><button type="button" class="btn o" data-a="doNote">${T.add}</button>`);
+    if (q.t === 'list') return wrap(T.exs, `<div class="rl2">${s.ex.map((e, i) => { const d = e.work.filter(x => x.done).length; return `<button type="button" class="ri" data-a="jump:${i}"><span ${img(e.p)}></span><div><b>${e.n}</b><small>${d} из ${e.work.length} подходов</small></div>${d === e.work.length ? `<em>${I.check}</em>` : I.right}</button>`; }).join('')}</div>`);
+    const tabs = `<div class="tb2 two"><button type="button" class="${q.t === 'tech' ? 'on' : ''}" data-a="open:tech:${q.e}">${T.tech}</button><button type="button" class="${q.t === 'hist' ? 'on' : ''}" data-a="open:hist:${q.e}">${T.hist}</button></div>`;
+    const spd = `<div class="spd">${['0.5', '1', '1.5', '2'].map(x => `<button type="button" class="${s.speed === x ? 'on' : ''}" data-a="setSpeed:${x}">${x.replace('.', ',')}×</button>`).join('')}</div>`;
+    const ctl = `<div class="vc"><i>${I.rw}</i><button type="button" data-a="toggle" aria-label="Играть">${s.play ? I.pause : I.play}</button><i>${I.ff}</i></div>`;
+    const pr = `<div class="vp"><i data-vp style="width:${s.vp || 0}%"></i></div>`;
+    if (q.t === 'tech' && this.v === 1) return wrap(E.n, `${tabs}<div class="shs"><div class="vid" ${img('tech')}>${ctl}${pr}</div><div class="sp-r"><span>Скорость</span>${spd}</div><p class="p">${T.caption}</p>${this.muscles()}</div>`, 'full');
+    if (q.t === 'tech') return `<div class="fv" ${img('tech')}><div class="fv-h"><button type="button" class="ib" data-a="shut" aria-label="Закрыть">${I.x}</button></div><div class="fv-b"><h3>${E.n}</h3><p>${T.caption}</p>${pr}${ctl}${spd}</div></div>`;
+    return wrap(E.n, `${this.v === 1 ? tabs : `<p class="sub">${T.hist}</p>`}<div class="shs">${this.history()}</div>`, 'full');
+  }
+  muscles() {
+    return `<div class="mus"><h4>${T.muscles}</h4><div class="mus-b"><ul>${T.mus.map((m, i) => `<li><span>${m[0]}<b>${m[1]}%</b></span><i><b style="width:${m[1]}%" class="${i ? '' : 'o'}"></b></i></li>`).join('')}</ul><div class="body"><img src="img/m-back_body.png" alt=""><i class="g1"></i><i class="g2"></i><i class="g3"></i><img src="img/m-back_lines.png" alt=""></div></div></div>`;
+  }
+  history() {
+    const s = this.s, h = [38, 92, 64, 70, 48, 76, 100], per = `<div class="per">${T.per.map((p, i) => `<button type="button" class="${s.per === i ? 'on' : ''}" data-a="setPer:${i}">${p}</button>`).join('')}</div>`;
+    const x = (i) => 14 + i * (292 / 6), y = (v) => 108 - v * .92;
+    const chart = this.v === 1 ? `<svg class="ch1" viewBox="0 0 320 120"><path class="gl" d="M0 16H320M0 62H320M0 108H320"/><polyline points="${h.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}"/>${h.map((v, i) => `<circle class="${i === 6 ? 'l' : ''}" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${i === 6 ? 6 : 3.5}"/>`).join('')}</svg>` : `<div class="ch2">${h.map((v, i) => `<i class="${i === 6 ? 'l' : ''}" style="height:${v}%"></i>`).join('')}</div>`;
+    const st = `<div class="${this.v === 1 ? 'st4' : 'stl'}">${T.stats.map(a => `<div><small>${a[0]}</small><b>${a[1]}</b></div>`).join('')}</div>`;
+    const rows = (t) => `<div class="hr"><b>${t}</b>${[1, 2, 3].map(n => `<div><i>${n}</i><span>15 кг</span><span>10 раз</span></div>`).join('')}</div>`;
+    return `${per}<div class="pl"><h4>${T.ton}</h4><p class="kpi"><b>400 кг</b><em>+33% к прошлой</em></p>${chart}<div class="xl">${T.days.map(d => `<span>${d}</span>`).join('')}</div></div>${st}
+      <div class="pl"><h4>${T.close}</h4><div class="zb"><i class="zf" style="flex:10"></i><i class="zn" style="flex:77"></i><i class="zd" style="flex:13"></i></div><ul class="zl">${T.zones.map((z, i) => `<li><i class="${['zf', 'zn', 'zd'][i]}"></i>${z}<b>${T.zc[i]}</b></li>`).join('')}</ul><p class="p"><b>${T.zt}</b> ${T.zp}</p></div>
+      <div class="pl cy"><small>${T.cyc}</small><b>${T.cycV}</b></div><div class="dt"><b>30 мая</b></div>${rows(T.warm)}${rows(T.work)}<div class="st4 two">${T.sum.map(a => `<div><small>${a[1]}</small><b>${a[0]}</b></div>`).join('')}</div>`;
+  }
+  summary() {
+    const ex = this.s.ex.filter(e => e.work.some(x => x.done)), w = ex.flatMap(e => e.work.filter(x => x.done)), z = { f: 0, n: 0, d: 0 }; w.forEach(x => { if (x.rir != null) z[zone(x.rir)]++; });
+    const n = w.length || 1, k = z.f / n > .5 ? 'fail' : z.d / n >= .3 ? 'far' : 'ok', F = T.fin[k], all = this.all().filter(x => x.done);
+    const st = [['Упражнений', ex.length], ['Подходов', all.length], ['Повторений', all.reduce((a, x) => a + x.r, 0)], ['Тоннаж', nf(this.ton()) + ' кг']];
+    return `<div class="scr sumr"><h2>${T.sumT}</h2><div class="pl hero"><b>${F[0]}</b><p>${F[1]}</p></div><div class="st4">${st.map(a => `<div><small>${a[0]}</small><b>${a[1]}</b></div>`).join('')}</div>
+      <div class="pl"><h4>${T.close}</h4><div class="zb"><i class="zf" style="flex:${z.f}"></i><i class="zn" style="flex:${z.n}"></i><i class="zd" style="flex:${z.d}"></i></div><ul class="zl">${T.zones.map((q, i) => { const c = z[['f', 'n', 'd'][i]]; return `<li><i class="${['zf', 'zn', 'zd'][i]}"></i>${q}<b>${c} ${pl(c)}</b></li>`; }).join('')}</ul></div>
+      <div class="pl ld"><em>${F[2]}</em><small>${T.load}</small><b>${F[3]}</b><p>${F[4]}</p></div>
+      <h4 class="eh">${T.exs}</h4><div class="exl">${ex.map(e => { const d = e.work.filter(x => x.done); return `<div><span ${img(e.p)}></span><div><b>${e.n}</b><small>${d.length} ${pl(d.length)} · ${d.reduce((a, x) => a + x.r, 0)} раз · ${nf(Math.max(...d.map(x => x.w)))} кг</small></div></div>`; }).join('')}</div>
+      <button type="button" class="btn o">${T.share}</button><button type="button" class="btn b" data-a="again">${T.done}</button></div>`;
+  }
 }
-const WAVE = [0.06, 0.92, 0.55, 0.66, 0.34, 0.72, 0.8, 0.52, 0.66, 0.36, 0.1];
-let gid = 0;
-function chartSvg(empty) {
-  const W = 320, H = 130, pad = 6;
-  const pts = WAVE.map((y, i) => [Math.round(pad + i * (W - 2 * pad) / (WAVE.length - 1)), Math.round(H - 8 - y * (H - 22))]);
-  const line = smooth(pts), id = 'g' + (++gid);
-  const grid = [0.25, 0.5, 0.75].map(k => `<path class="gl" d="M0,${(H * k).toFixed(0)}H${W}"/>`).join('');
-  if (empty) return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grid}</svg>`;
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s0"/><stop offset="1" class="s1"/></linearGradient></defs>${grid}<path class="ar" d="${line} L${W - pad},${H} L${pad},${H}Z" fill="url(#${id})"/><path class="ln" d="${line}"/></svg>`;
-}
-function barsSvg(empty, month) {
-  const W = 320, H = 130, n = month ? 4 : 7, gap = month ? 18 : 10, bw = (W - gap * (n - 1)) / n;
-  const vals = Array.from({ length: n }, (_, i) => Math.max(0.16, WAVE[Math.round(i * (WAVE.length - 1) / (n - 1))]));
-  const mx = vals.indexOf(Math.max(...vals));
-  const grid = [0.25, 0.5, 0.75].map(k => `<path class="gl" d="M0,${(H * k).toFixed(0)}H${W}"/>`).join('');
-  const bars = empty ? vals.map((_, i) => `<rect class="b0" x="${(i * (bw + gap)).toFixed(1)}" y="${H - 6}" width="${bw.toFixed(1)}" height="6" rx="3"/>`).join('')
-    : vals.map((y, i) => { const h = Math.round(y * (H - 10)); return `<rect class="${i === mx ? 'bm' : 'bb'}" x="${(i * (bw + gap)).toFixed(1)}" y="${H - h}" width="${bw.toFixed(1)}" height="${h}" rx="9"/>`; }).join('');
-  return `<svg class="chart bars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grid}${bars}</svg>`;
-}
-function dotsSvg(empty, month) {
-  const W = 320, H = 130, n = month ? 4 : 7, pad = 8;
-  const pts = Array.from({ length: n }, (_, i) => { const y = WAVE[Math.round(i * (WAVE.length - 1) / (n - 1))]; return [Math.round(pad + i * (W - 2 * pad) / (n - 1)), Math.round(H - 12 - Math.max(0.12, y) * (H - 28))]; });
-  const grid = pts.map(p => `<path class="gl" d="M${p[0]},0V${H}"/>`).join('');
-  if (empty) return `<svg class="chart" viewBox="0 0 ${W} ${H}">${grid}</svg>`;
-  const id = 'g' + (++gid), line = smooth(pts);
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s0"/><stop offset="1" class="s1"/></linearGradient></defs>${grid}<path class="ar" d="${line} L${W - pad},${H} L${pad},${H}Z" fill="url(#${id})"/><path class="ln" d="${line}"/>${pts.map((p, i) => `<circle class="${i === n - 1 ? 'pt last' : 'pt'}" cx="${p[0]}" cy="${p[1]}" r="${i === n - 1 ? 7 : 4.5}"/>`).join('')}</svg>`;
-}
-function statList(empty, m) {
-  const ic = [I.sets, I.reps, I.scale, I.best];
-  return `<div class="sl">${(m ? T.R.statsM : T.stats).map((s, i) => `<div class="sr"><i class="sr-i">${ic[i]}</i><span class="sr-t">${s[0]}<small>${m ? T.R.perM : T.per}</small></span><b class="num">${empty ? '0' : s[1]}${s[2] ? `<small>${s[2]}</small>` : ''}</b></div>`).join('')}</div>`;
-}
-function statTiles(empty, m) {
-  const ic = [I.sets, I.reps, I.scale, I.best];
-  return `<div class="stats">${(m ? T.R.statsM : T.stats).map((s, i) => `<div class="st st${i}"><span class="st-h">${ic[i]}<span>${s[0]}</span></span><b class="num">${empty ? '0' : s[1]}${s[2] ? `<small>${s[2]}</small>` : ''}</b><small class="st-p">${m ? T.R.perM : T.per}</small></div>`).join('')}</div>`;
-}
-const cycCard = (c) => `<div class="cyc cyc-${c}"><span class="cyc-ph" style="background-image:url(img/${CYC[c][1]}.jpg)"></span><i class="cyc-i">${I[CYC[c][0]]}</i><small>${T.cycleLabel}</small><b>${T.cycles[c]}</b></div>`;
-function histSets(v) {
-  const rows = (k) => [1, 2, 3].map(n => `<div class="hr ${k}"><i class="n">${n}</i><span class="hv"><b class="num">${T.w}</b><small>${T.unitW}</small><b class="num">${T.r}</b><small>${T.unitR}</small></span></div>`).join('');
-  const sum = `<div class="sum">${T.sum.map(s => `<div><b class="num">${s[0]}</b><small>${s[1]}</small></div>`).join('')}</div>`;
-  if (v === 'c') return `<div class="tc"><div class="hh"><b>${T.warm}</b><span>${T.date}</span></div><div class="hl warm">${rows('warm')}</div>${sum}</div><div class="tc"><div class="hh"><b>${T.work}</b><span>${T.date}</span></div><div class="hl work">${rows('work')}</div></div>`;
-  return `<div class="hh"><b>${T.warm}</b><span>${T.date}</span></div><div class="hl warm">${rows('warm')}</div>
-    <div class="sum">${T.sum.map(s => `<div><b class="num">${s[0]}</b><small>${s[1]}</small></div>`).join('')}</div>
-    <div class="hh"><b>${T.work}</b><span>${T.date}</span></div><div class="hl work">${rows('work')}</div>`;
-}
-function histBody(v, st, rir) {
-  const empty = st === 'empty', month = st === 'month';
-  const cyc = month || empty ? 'std' : st;
-  const kpi = empty ? '' : `<div class="kpi"><b class="num">${T.total}</b><span>${T.kg}</span><em>${month ? T.deltaM : T.deltaW}</em></div>`;
-  const xl = (month ? T.daysM : T.daysW).map(d => `<span>${d}</span>`).join('');
-  const sw = month ? `<div class="cs">${['std', 'strong', 'multi', 'pms'].map((c, i) => `<button type="button" data-c="${c}" class="${i === 0 ? 'on' : ''}" aria-label="${T.cycles[c]}">${I[CYC[c][0]]}</button>`).join('')}</div>` : '';
-  return `<div class="hist">
-    <div class="per">${T.periods.map((p, i) => `<button type="button" class="${(month ? 1 : 0) === i ? 'on' : ''}">${p}</button>`).join('')}</div>
-    <div class="ch-h">${T.tonnage}</div>
-    <div class="chw${empty ? ' empty' : ''}">${kpi}${v === 'c' ? barsSvg(empty, month) : v === 'd' ? dotsSvg(empty, month) : chartSvg(empty)}<div class="xl">${xl}</div></div>
-    ${v === 'd' ? statList(empty, rir === 'month') : statTiles(empty, rir === 'month')}${rir ? rirBlock(v, rir) : ''}${sw}<div class="cyc-w">${cycCard(cyc)}</div>
-    ${empty ? `<div class="nod"><small>${T.warm}</small><b>${T.noData}</b></div>` : histSets(v)}</div>`;
-}
-function histE(st, rir) {
-  const empty = st === 'empty', month = st === 'month', cyc = month || empty ? 'std' : st;
-  const ic = [I.sets, I.reps, I.scale, I.best];
-  const SS = rir === 'month' ? T.R.statsM : T.stats, per = rir === 'month' ? T.R.perM : T.per;
-  const tile = (i, cls) => { const s = SS[i]; return `<div class="t st st${i} ${cls}"><i class="t-ic">${ic[i]}</i><span class="t-l">${s[0]}</span><b class="num">${empty ? '0' : s[1]}${s[2] ? `<small>${s[2]}</small>` : ''}</b><small class="st-p">${per}</small></div>`; };
-  const kpi = empty ? '' : `<div class="kpi"><b class="num">${T.total}</b><span>${T.kg}</span><em>${month ? T.deltaM : T.deltaW}</em></div>`;
-  const xl = (month ? T.daysM : T.daysW).map(d => `<span>${d}</span>`).join('');
-  const sw = month ? `<div class="t t-w cs">${['std', 'strong', 'multi', 'pms'].map((c, i) => `<button type="button" data-c="${c}" class="${i === 0 ? 'on' : ''}" aria-label="${T.cycles[c]}">${I[CYC[c][0]]}</button>`).join('')}</div>` : '';
-  const rows = (k) => [1, 2, 3].map(n => `<div class="hr ${k}"><i class="n">${n}</i><span class="hv"><b class="num">${T.w}</b><small>${T.unitW}</small><b class="num">${T.r}</b><small>${T.unitR}</small></span></div>`).join('');
-  const hist = empty ? `<div class="t t-w nod"><small>${T.warm}</small><b>${T.noData}</b></div>`
-    : `<div class="t t-hl"><b class="t-h">${T.warm}</b><small class="t-d">${T.date}</small>${rows('warm')}</div><div class="t t-hl"><b class="t-h">${T.work}</b><small class="t-d">${T.date}</small>${rows('work')}</div>${T.sum.map(x => `<div class="t t-sum"><b class="num">${x[0]}</b><small>${x[1]}</small></div>`).join('')}`;
-  return `<div class="hist"><div class="per">${T.periods.map((p, i) => `<button type="button" class="${(month ? 1 : 0) === i ? 'on' : ''}">${p}</button>`).join('')}</div>
-    <div class="bento bx-hist"><div class="t t-w chw${empty ? ' empty' : ''}"><span class="ch-h">${T.tonnage}</span>${kpi}${chartSvg(empty)}<div class="xl">${xl}</div></div>
-    ${tile(0, 'tall')}${tile(1, '')}${tile(2, '')}${tile(3, 't-w wide')}${rir ? rirBlock('e', rir) : ''}${sw}<div class="t-w cyc-w">${cycCard(cyc)}</div>${hist}</div></div>`;
-}
-// экран сразу открыт на графике: так видно, чем отличаются недели цикла
-const hist = (v, st) => phone(v, screen(v, 1, v === 'e' ? histE(st) : histBody(v, st)), '', '', '.per');
 
-/* ---------- Подходы ---------- */
-function muscles(v) {
-  const li = T.mus.map(m => `<li style="--c:${m[2]};--p:${m[1]}"><span class="m-n"><i></i>${m[0]}</span><b class="num">${m[1]}<small>%</small></b><span class="m-bar"><i></i></span></li>`).join('');
-  const stack = v === 'b' ? `<div class="mstack">${T.mus.map(m => `<i style="--c:${m[2]};flex:${m[1]}"></i>`).join('')}<i class="rest" style="flex:5"></i></div>` : '';
-  if (v === 'd') { const L = li.split('</li>').filter(Boolean).map(x => x + '</li>'); return `<div class="mus"><small class="mus-h">${T.muscles}</small><div class="mus-in md"><ul>${L[0]}${L[2]}</ul><div class="fig"><span class="body"></span></div><ul>${L[1]}${L[3]}</ul></div></div>`; }
-  return `<div class="mus"><small class="mus-h">${T.muscles}</small>${stack}<div class="mus-in"><ul>${li}</ul><div class="fig"><span class="body"></span></div></div></div>`;
-}
-function setRow(k, n, s, v) {
-  const act = s === 'done' ? I.check : s === 'act' ? I.check : I.play;
-  if (v === 'd') return `<div class="row ${k} ${s}"><i class="n">${n}</i><div class="rc"><span class="f"><b class="num">${T.w}</b><small>${T.unitW}</small></span><span class="f"><b class="num">${T.r}</b><small>${T.unitR}</small></span><button type="button" class="go" aria-label="">${act}</button></div></div>`;
-  return `<div class="row ${k} ${s}"><i class="n">${n}</i><span class="f"><b class="num">${T.w}</b><small>${T.unitW}</small></span><span class="f"><b class="num">${T.r}</b><small>${T.unitR}</small></span><button type="button" class="go" aria-label="">${act}</button></div>`;
-}
-function timerRow(stopped, time) {
-  const tm = time || T.timer, sec = +tm.split(':')[1];
-  return `<div class="tmr${stopped ? ' paused' : ''}"><b class="num"${stopped ? '' : ` data-tick="${sec}"`}>${tm}</b><button type="button" class="t-go">${stopped ? I.play : I.check}<span>${stopped ? T.cont : T.finish}</span></button><button type="button" class="t-st">${I.stop}<span>${T.stop}</span></button></div>`;
-}
-function setsBody(v, st) {
-  const done1 = st !== 'empty';
-  const timer = st === 'start' || st === 'stop' || st === 'finish';
-  const dots = (k) => `<span class="dots">${[0, 1, 2].map(i => `<i class="${k === 'warm' && done1 && i === 0 ? 'ok' : ''}"></i>`).join('')}</span>`;
-  const head = (k, t) => `<div class="sh ${k}"><b>${t}</b>${dots(k)}<button type="button" class="plus" aria-label="+">${I.plus}</button></div><small class="date">${T.date}</small>`;
-  const warm = [1, 2, 3].map(n => {
-    const s = n === 1 && done1 ? 'done' : n === 2 && timer ? 'act' : 'todo';
-    return setRow('warm', n, s, v) + (n === 2 && timer && v !== 'c' ? timerRow(st === 'stop') : '');
-  }).join('');
-  const work = [1, 2, 3].map(n => setRow('work', n, 'todo', v)).join('');
-  const tl = v === 'd' ? ' tl' : '';
-  if (v === 'c') return `<div class="sets">${muscles(v)}<div class="tc">${head('warm', T.warm)}<div class="rows" data-k="warm">${warm}</div></div><div class="tc">${head('work', T.work)}<div class="rows" data-k="work">${work}</div></div></div>`;
-  return `<div class="sets">${muscles(v)}${head('warm', T.warm)}<div class="rows${tl}" data-k="warm">${warm}</div>${head('work', T.work)}<div class="rows${tl}" data-k="work">${work}</div></div>`;
-}
-const musE = () => `<div class="t t-fig mus"><small class="mus-h">${T.muscles}</small><span class="body"></span></div>${T.mus.map(m => `<div class="t t-m" style="--c:${m[2]}"><b class="num">${m[1]}<small>%</small></b><span>${m[0]}</span></div>`).join('')}`;
-function setsE(st) {
-  const done1 = st !== 'empty', timer = st === 'start' || st === 'stop' || st === 'finish';
-  const dots = (k) => `<span class="dots">${[0, 1, 2].map(i => `<i class="${k === 'warm' && done1 && i === 0 ? 'ok' : ''}"></i>`).join('')}</span>`;
-  const head = (k, t) => `<div class="t t-w t-sh"><div class="sh ${k}"><b>${t}</b>${dots(k)}<button type="button" class="plus" data-k="${k}" aria-label="+">${I.plus}</button></div><small class="date">${T.date}</small></div>`;
-  const warm = [1, 2, 3].map(n => { const s = n === 1 && done1 ? 'done' : n === 2 && timer ? 'act' : 'todo'; return setRow('warm', n, s, 'e') + (n === 2 && timer ? timerRow(st === 'stop') : ''); }).join('');
-  const work = [1, 2, 3].map(n => setRow('work', n, 'todo', 'e')).join('');
-  return `<div class="sets"><div class="bento bx-sets">${musE()}
-    ${head('warm', T.warm)}<div class="rows t-w" data-k="warm">${warm}</div>${head('work', T.work)}<div class="rows t-w" data-k="work">${work}</div></div></div>`;
-}
-function finishSheet(z) {
-  const rz = z ? T.R.win[z] : null;
-  return `<div class="dim"></div><div class="bs win"><i class="grab"></i><span class="win-i">${I.flame}</span><h3>${T.winA}<em>${T.winB}</em></h3><p>${T.winText}</p>
-    <div class="win-ch"><span><i class="wi">${I.sets}</i><b class="num">${T.w}</b><small>${T.unitW}</small></span><span><i class="wi">${I.reps}</i><b class="num">${T.r}</b><small>${T.unitR}</small></span>${rz ? `<span class="rchip z-${z}"><i class="wi"><i class="zd"></i></i><b class="num">${rz[0]}</b><small>RIR</small></span>` : ''}</div>
-    ${rz ? `<p class="rhint z-${z}"><i class="zd"></i>${rz[1]}</p>` : ''}<div class="win-ph"></div><button type="button" class="big on">${I.share}<span>${T.share}</span></button><button type="button" class="big ghost"><span>${T.nextSet}</span>${I.arrR}</button></div>`;
-}
-function sets(v, st) {
-  const fin = st === 'finish', tm = st === 'start' || st === 'stop' || fin;
-  // C: таймер подхода — в панели внизу экрана
-  const dock = v === 'c' && tm ? `<div class="dock dock-t">${timerRow(st === 'stop')}</div>` : '';
-  const cls = [fin ? 'has-bs' : '', dock ? 'has-dock' : ''].filter(Boolean).join(' ');
-  return phone(v, screen(v, 0, v === 'e' ? setsE(st) : setsBody(v, st), { right: st === 'stop' }), dock + (fin ? finishSheet() : ''), cls, fin ? '' : '.mus');
-}
-
-/* ---------- RIR ---------- */
-const zd = (z) => `<i class="zd z-${z}"></i>`;
-function legend(counts) { return `<ul class="zl">${T.R.zones.map((zz, i) => `<li class="z-${zz[1]}"><span>${zd(zz[1])}${zz[0]}</span><b>${counts[i]}</b></li>`).join('')}</ul>`; }
-function scoreCard(S, withTip) {
-  const ic = S.z === 'n' ? I.check : S.z === 'd' ? I.dn2 : I.flame;
-  return `<div class="score z-${S.z}${S.cls || ''}"><i class="sc-i">${ic}</i><div class="sc-b"><small>${T.R.load}</small><b>${S.title}</b><p>${S.text}</p>${withTip && S.tip ? `<p class="tip">${S.tip}</p>` : ''}</div><em class="sc-n">${S.score}</em></div>`;
-}
-function rirBlock(v, key) {
-  const tw = v === 'e' ? ' t t-w' : '';
-  if (key === 'none') return `<div class="rirb none${tw}"><b class="rirb-t">${T.R.close}</b><div class="rghost">${[3, 5, 4, 7, 3, 6, 5].map(h => `<i style="height:${h * 8}px"></i>`).join('')}</div><p>${T.R.noRir}</p></div>`;
-  const H = T.R.hist[key], month = key === 'month';
-  const labels = month ? T.R.weeks4 : T.daysW.map(d => d.slice(0, 5));
-  const bars = H.bars.map(b => b ? `<span class="cbar">${b[0] ? `<i class="z-f" style="flex:${b[0]}"></i>` : ''}${b[1] ? `<i class="z-d" style="flex:${b[1]}"></i>` : ''}<i class="z-n" style="flex:${b[2]}"></i></span>` : '<span class="cbar e"><i></i></span>').join('');
-  return `<div class="rirb${tw}"><div class="rirb-h"><b class="rirb-t">${T.R.close}</b><small>${month ? T.R.perM : T.R.perW}</small></div><div class="cbars">${bars}</div><div class="cxl">${labels.map(l => `<span>${l}</span>`).join('')}</div>${legend(H.counts)}</div>${scoreCard(Object.assign({}, H, { cls: tw }), true)}`;
-}
-function accRow(v, k, n, s, tag) {
-  const t = (k === 'warm' ? T.R.warmN : T.R.workN) + ' ' + n, sub = s === 'done' || k === 'warm' ? T.R.x : T.R.reps10;
-  return `<div class="acc ${k} ${s}"><i class="n">${n}</i><span class="acc-t"><b>${t}</b><small>${sub}${tag ? `<em class="rtag z-n">RIR ${tag}</em>` : ''}</small></span><button type="button" class="acc-b">${s === 'done' ? I.check : I.chevD}</button></div>`;
-}
-function accOpen(v, n, o) {
-  const act = o.act === 'start' ? `<button type="button" class="startb">${I.tabTech}<span>${T.R.start}</span></button>`
-    : o.act === 'run' ? timerRow(false, T.R.t42) : `<p class="stime">${I.clock}<span>${T.R.setTime} ${T.R.t48}</span></p>`;
-  return `<div class="acc open work${o.err ? ' err' : ''}"><div class="acc-h"><i class="n">${n}</i><b>${T.R.workN} ${n}</b><button type="button" class="acc-b">${I.chevU}</button></div>
-    <div class="fl2"><div><small class="lab">${T.R.weight}</small><span class="f"><b class="num">${T.w}</b><small>${T.unitW}</small></span></div><div><small class="lab">${T.R.reps}</small><span class="stp"><i>−</i><b class="num">${T.r}</b><i>+</i></span></div></div>
-    ${act}<div class="rir-h"><small class="lab">${T.R.label}</small><a>${T.R.what}</a></div>
-    <div class="rir">${T.R.opts.map((x, i) => `<button type="button" class="${o.rir === i ? 'on' : ''}">${x}</button>`).join('')}</div>
-    ${o.rir != null ? `<p class="rhint z-n">${zd('n')}${T.R.hint2}</p>` : ''}${o.err ? `<p class="rerr">${T.R.err}</p>` : ''}
-    <button type="button" class="saveb${o.save ? ' on' : ''}"${o.save ? '' : ' disabled'}>${T.R.save}</button></div>`;
-}
-function setsV2Body(v, st) {
-  const saved = st === 'saved' || st === 'toast' || st === 'what' || st.indexOf('win') === 0;
-  const dots = (k) => `<span class="dots">${[0, 1, 2].map(i => `<i class="${k === 'warm' || (k === 'work' && saved && i === 0) ? 'ok' : ''}"></i>`).join('')}</span>`;
-  const head = (k, t) => `<div class="sh ${k}"><b>${t}</b>${dots(k)}<button type="button" class="plus2" aria-label="+">${I.plus}</button></div><small class="date">${T.date}</small>`;
-  const warm = [1, 2, 3].map(n => accRow(v, 'warm', n, 'done')).join('');
-  const o = { base: { act: 'start' }, run: { act: 'run' }, chosen: { act: 'time', rir: 2, save: true }, error: { act: 'time', err: true, save: true } }[st];
-  const work = saved ? accRow(v, 'work', 1, 'done', '2') + accOpen(v, 2, { act: 'start' }) + accRow(v, 'work', 3, 'todo')
-    : accOpen(v, 1, o) + accRow(v, 'work', 2, 'todo') + accRow(v, 'work', 3, 'todo');
-  const tl = v === 'd' ? ' tl' : '';
-  const g = (k, t, rows) => v === 'c' ? `<div class="tc">${head(k, t)}<div class="accs">${rows}</div></div>` : v === 'e' ? `<div class="t t-w t-sh">${head(k, t)}</div><div class="accs t-w${tl}">${rows}</div>` : `${head(k, t)}<div class="accs${tl}">${rows}</div>`;
-  const mus = v === 'e' ? '' : muscles(v);
-  const inner = v === 'e' ? `<div class="bento bx-sets">${musE()}${g('warm', T.warm, warm)}${g('work', T.work, work)}</div>` : `${mus}${g('warm', T.warm, warm)}${g('work', T.work, work)}`;
-  return `<div class="sets v2">${inner}</div>`;
-}
-function whatSheet() {
-  return `<div class="dim"></div><div class="bs rirs"><i class="grab"></i><div class="rirs-h"><h3>${T.R.sheetT}</h3><span class="rx">${I.x}</span></div><p class="rirs-p">${T.R.sheetP}</p>
-    <div class="rops">${T.R.sheetO.map(o => `<div class="rop z-${o[3]}"><span><b>${o[0]}</b><small>${o[1]}</small></span><em class="num">${o[2]}</em></div>`).join('')}</div>
-    <p class="rtip"><i class="tbx">${I.flame}</i><span>${T.R.sheetTip}</span></p><button type="button" class="big on">${T.R.ok}</button></div>`;
-}
-function setsV2(v, st) {
-  let over = '', cls = '', focus = '.accs .open';
-  if (st === 'what') { over = whatSheet(); cls = 'has-bs'; focus = ''; }
-  if (st.indexOf('win') === 0) { over = finishSheet(st.slice(4)); cls = 'has-bs'; focus = ''; }
-  if (st === 'toast') over = `<div class="toast"><i class="tbx">${I.check}</i><span><b>${T.R.toastT}</b><small>${T.R.toastS}</small></span></div>`;
-  return phone(v, screen(v, 0, setsV2Body(v, st)), over, cls, focus);
-}
-function summary(v, st) {
-  const S = T.R.sum[st], ic = [I.cStd, I.sets, I.reps, I.scale];
-  const hbar = `<div class="hbar">${S.bar.map((x, i) => `<i class="z-${['f', 'n', 'd'][i]}" style="flex:${x}"></i>`).join('')}</div>`;
-  const counts = [S.counts[0], S.counts[1], S.counts[2]];
-  const tw = v === 'e' ? ' t t-w' : '';
-  const stats = `<div class="stats sum4${v === 'e' ? ' bento' : ''}">${T.R.sumStats.map((x, i) => `<div class="st st${i}${v === 'e' ? ' t' + (i === 0 ? ' tall' : i === 3 ? ' t-w wide' : '') : ''}">${v === 'e' ? `<i class="t-ic">${ic[i]}</i><span class="t-l">${x[0]}</span>` : `<span class="st-h">${ic[i]}<span>${x[0]}</span></span>`}<b class="num">${x[1]}</b></div>`).join('')}</div>`;
-  const body = `<div class="sumh${tw}"><span class="sumh-i">${I.flame}</span><h2>${S.t}</h2><p>${S.s}</p></div>${stats}
-    <div class="rirb${tw}"><div class="rirb-h"><b class="rirb-t">${T.R.close}</b><small>${T.R.perT}</small></div>${hbar}${legend(counts)}</div>
-    ${scoreCard(Object.assign({}, S, { cls: tw }), false)}
-    <div class="exl-h">${T.R.exHead}</div><div class="exl${tw}">${T.R.exList.map((e, i) => `<div class="exi"><span><b>${e[0]}</b><small>${e[1]}</small></span><em class="rtag z-${S.tags[i][1]}">${S.tags[i][0]}</em></div>`).join('')}</div>
-    <button type="button" class="big on">${T.share}</button><button type="button" class="big ghost">${T.R.done}</button>`;
-  return phone(v, `${nav(false, T.R.sumTitle)}<div class="sumw">${body}</div>`, '', 'sumph');
-}
-const histR = (v, key) => phone(v, screen(v, 1, v === 'e' ? histE(key === 'month' ? 'month' : 'std', key) : histBody(v, key === 'month' ? 'month' : 'std', key)), '', '', '.rirb');
-
-/* ---------- цепочки ---------- */
-const CHAIN = [
-  { title: 'Техника', items: [['Техника', v => tech(v, 0)], ['Упражнение выполнено', v => tech(v, 1)], ['Возврат к предыдущему', v => tech(v, 2)], ['Полноэкранное видео', v => fullVideo(v)], ['Заменить упражнение', v => repl(v, 0)], ['Заменить упражнение · выбор', v => repl(v, 2)]] },
-  { title: 'История', items: [['Заглушка', v => hist(v, 'empty')], ['Неделя · Стандартная неделя', v => hist(v, 'std')], ['Неделя · Усиленная неделя', v => hist(v, 'strong')], ['Неделя · Многоповторная неделя', v => hist(v, 'multi')], ['Неделя · ПМС', v => hist(v, 'pms')], ['Месяц', v => hist(v, 'month')]] },
-  { title: 'Подходы', items: [['Заглушка', v => sets(v, 'empty')], ['Базовый экран', v => sets(v, 'base')], ['Старт таймера', v => sets(v, 'start')], ['Остановить таймер', v => sets(v, 'stop')], ['Завершить подход', v => sets(v, 'finish')]] },
-  { title: 'Подходы + RIR', items: [['Базовый экран', v => setsV2(v, 'base')], ['Подход идёт', v => setsV2(v, 'run')], ['RIR выбран', v => setsV2(v, 'chosen')], ['Ошибка — RIR не выбран', v => setsV2(v, 'error')], ['Подход сохранён', v => setsV2(v, 'saved')], ['Что такое RIR', v => setsV2(v, 'what')], ['Окно после подхода · около отказа', v => setsV2(v, 'win-n')], ['Окно после подхода · отказ', v => setsV2(v, 'win-f')], ['Окно после подхода · далеко', v => setsV2(v, 'win-d')], ['Подход сохранён — уведомление', v => setsV2(v, 'toast')]] },
-  { title: 'Итоги тренировки', items: [['Всё в рабочей зоне', v => summary(v, 'ok')], ['Треть далеко от отказа', v => summary(v, 'far')], ['Почти всё в отказ', v => summary(v, 'fail')]] },
-  { title: 'История + RIR', items: [['Неделя · рабочая зона', v => histR(v, 'work')], ['Неделя · далеко от отказа', v => histR(v, 'far')], ['Неделя · много отказов', v => histR(v, 'fail')], ['Неделя · нет данных', v => histR(v, 'none')], ['Месяц · рабочая зона', v => histR(v, 'month')]] }
+/* ---------- витрина ---------- */
+const did = (s, e, n, r = ['2', '1', '1', '0']) => s.ex[e].work.slice(0, n).forEach((x, i) => { x.done = true; x.rir = r[i]; });
+const SHOW = [
+  { v: 1, name: 'Карточки', desc: 'Каждое упражнение — своя карточка. Ввод с клавиатуры, отдых — в панели внизу, действия с упражнением — под кнопкой с точками.', items: [
+    ['Весь экран целиком', { tall: true, set: s => { s.t = 312; did(s, 0, 1); } }],
+    ['Подводящие подходы раскрыты', { set: s => { s.t = 74; s.ex[0].open = true; s.ex[0].warm[0].done = true; } }],
+    ['Ввод веса', { set: s => { s.t = 262; s.edit = { e: 0, k: 'work', i: 0, f: 'w', fresh: true, buf: null }; } }],
+    ['Повторения и RIR', { set: s => { s.t = 268; s.ex[0].work[0].rir = '2'; s.edit = { e: 0, k: 'work', i: 0, f: 'r', fresh: true, buf: null }; } }],
+    ['Отдых после подхода', { set: s => { s.t = 318; did(s, 0, 1); s.rest = { e: 0, k: 'work', i: 0, left: 72, total: 90, z: 'n' }; } }],
+    ['Упражнение закончено', { set: s => { s.t = 742; did(s, 0, 3); s.toast = 15; s.sc = 46; s.ae = 1; } }],
+    ['Меню упражнения', { set: s => { s.t = 318; did(s, 0, 1); s.menu = 0; } }],
+    ['Список упражнений', { set: s => { s.t = 1120; did(s, 0, 3); did(s, 1, 2); s.sheet = { t: 'list' }; } }],
+    ['Техника, скорость видео', { set: s => { s.sheet = { t: 'tech', e: 0 }; s.vp = 34; s.speed = '0.5'; } }],
+    ['История', { set: s => { s.sheet = { t: 'hist', e: 0 }; } }]
+  ] },
+  { v: 2, name: 'Лента', desc: 'Сверху всегда видны все упражнения и сколько в них сделано. Подходы — таблицей с крупными цифрами, RIR и отдых открываются прямо под подходом.', items: [
+    ['Весь экран целиком', { tall: true, set: s => { s.t = 312; did(s, 0, 1); } }],
+    ['Подводящие подходы раскрыты', { set: s => { s.t = 74; s.ex[0].open = true; s.ex[0].warm[0].done = true; } }],
+    ['RIR под подходом', { set: s => { s.t = 262; s.ask = { e: 0, k: 'work', i: 0 }; } }],
+    ['Отдых под подходом', { set: s => { s.t = 318; did(s, 0, 1); s.rest = { e: 0, k: 'work', i: 0, left: 72, total: 90, z: 'n' }; } }],
+    ['Вес и повторения', { set: s => { s.t = 330; did(s, 0, 1); s.edit = { e: 0, k: 'work', i: 1, f: 'w' }; s.ex[0].work[1].rir = '2'; } }],
+    ['Следующие упражнения', { set: s => { s.t = 1120; did(s, 0, 3); did(s, 1, 2); s.ae = 1; }, to: 1 }],
+    ['Техника, скорость видео', { set: s => { s.sheet = { t: 'tech', e: 0 }; s.vp = 34; s.speed = '0.5'; } }],
+    ['История', { set: s => { s.sheet = { t: 'hist', e: 0 }; } }]
+  ] },
+  { v: 1, shared: true, name: 'Общие экраны', desc: 'Одинаковые для обоих вариантов.', items: [
+    ['Заменить упражнение', { set: s => { s.sheet = { t: 'repl', e: 0 }; s.sel = 2; } }],
+    ['Что такое RIR', { set: s => { s.sheet = { t: 'what', e: 0 }; } }],
+    ['Комментарий', { set: s => { s.sheet = { t: 'note', e: 0 }; } }],
+    ['Итоги тренировки', { set: s => { s.ex.forEach((e, i) => did(s, i, 4)); s.ex[0].warm.forEach(x => { x.done = true; }); s.sheet = { t: 'sum' }; } }]
+  ] }
 ];
-
-function render(v) {
-  gid = 0;
-  const vv = VARS.find(x => x.id === v) || VARS[0];
-  document.getElementById('vnote').innerHTML = `<b>${vv.id.toUpperCase()} · ${vv.name}.</b> ${vv.desc}`;
-  document.querySelectorAll('#vsw button').forEach(b => b.classList.toggle('on', b.dataset.v === vv.id));
-  document.getElementById('app').innerHTML = CHAIN.map(sec => `<section class="sec"><div class="sec-h"><h2>${sec.title}</h2><span>${sec.items.length} ${sec.items.length < 5 ? 'экрана' : 'экранов'}</span></div>
-    <div class="strip">${sec.items.map((it, i) => `<figure class="cell"><figcaption><b>${i + 1}</b>${it[0]}</figcaption>${it[1](vv.id)}</figure>`).join('')}</div></section>`).join('');
-  // прокрутка внутри телефона к главной части экрана
-  document.querySelectorAll('.ph[data-focus]').forEach(ph => { const el = ph.querySelector(ph.dataset.focus), sc = ph.querySelector('.scr'); if (el && sc) sc.scrollTop = el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 58; ph.classList.toggle('scrolled', sc.scrollTop > 8); });
-  startTimers();
-}
-
-/* ---------- живые места: «+», недели цикла, таймер ---------- */
-let tick = null;
-function startTimers() {
-  clearInterval(tick);
-  tick = setInterval(() => document.querySelectorAll('[data-tick]').forEach(el => {
-    let s = (+el.dataset.tick + 1) % 3600; el.dataset.tick = s;
-    el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-  }), 1000);
-}
-document.addEventListener('scroll', (e) => { const sc = e.target; if (sc.classList && sc.classList.contains('scr')) sc.parentNode.classList.toggle('scrolled', sc.scrollTop > 8); }, true);
-document.addEventListener('click', (e) => {
-  const plus = e.target.closest('.plus');
-  if (plus) {
-    const rows = plus.dataset.k ? plus.closest('.ph').querySelector(`.rows[data-k="${plus.dataset.k}"]`) : plus.closest('.sh').nextElementSibling.nextElementSibling;
-    const k = rows.dataset.k, n = rows.querySelectorAll('.row').length + 1;
-    const vm = plus.closest('.ph').className.match(/\bv([a-e])\b/);
-    rows.insertAdjacentHTML('beforeend', setRow(k, n, 'todo', vm ? vm[1] : 'a'));
-    rows.lastElementChild.classList.add('new');
-    return;
-  }
-  const cb = e.target.closest('.cs button');
-  if (cb) {
-    const ph = cb.closest('.ph');
-    cb.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === cb));
-    ph.querySelector('.cyc-w').innerHTML = cycCard(cb.dataset.c);
-    return;
-  }
-  const vb = e.target.closest('#vsw button');
-  if (vb) { render(vb.dataset.v); history.replaceState(null, '', '#' + vb.dataset.v); window.scrollTo({ top: 0 }); }
+const app = document.getElementById('app');
+/* варианты переключаются: виден один, второй собирается при первом открытии (прокрутку внутри телефона можно задать только видимому) */
+const NODES = SHOW.map((g) => {
+  const sec = document.createElement('section'); sec.className = 'var'; sec.id = g.shared ? 'obshee' : 'v' + g.v; sec.hidden = !g.shared;
+  sec.innerHTML = `<div class="var-h"><h2>${g.shared ? g.name : `Вариант ${g.v}. ${g.name}`}</h2><p>${g.desc}</p></div><div class="strip"></div>`; app.append(sec);
+  return { g, sec, phones: null };
 });
-
-document.getElementById('vsw').innerHTML = VARS.map(x => `<button type="button" data-v="${x.id}"><b>${x.id.toUpperCase()}</b><span>${x.name}</span></button>`).join('');
-render((location.hash || '#a').slice(1));
+function build(n) {
+  const strip = n.sec.querySelector('.strip'); n.phones = [];
+  (n.g.shared ? [] : [['Живой экран', { live: true }]]).concat(n.g.items).forEach(([cap, o]) => {
+    const f = document.createElement('figure'); f.innerHTML = `<figcaption${o.live ? ' class="lv"' : ''}>${cap}</figcaption><div></div>`; strip.append(f);
+    const p = new Phone(f.lastElementChild, n.g.v, o); if (o.to != null) p.to(o.to); n.phones.push(p);
+  });
+}
+const sw = document.getElementById('sw');
+sw.innerHTML = SHOW.filter(g => !g.shared).map(g => `<button type="button" role="tab" data-v="${g.v}"><b>${g.v}</b><span>${g.name}</span></button>`).join('');
+function showVar(v) {
+  const pos = NODES.map(n => n.phones ? n.phones.map(p => p.s.sc) : null);
+  NODES.forEach((n, i) => {
+    if (n.g.shared) return; const on = n.g.v === v; n.sec.hidden = !on; if (!on) return;
+    if (!n.phones) return build(n);
+    n.phones.forEach((p, j) => { const sc = p.el.querySelector('.scr'); if (sc && !p.o.tall) sc.scrollTop = pos[i][j]; });
+  });
+  sw.querySelectorAll('button').forEach(b => { const on = +b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+}
+sw.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; showVar(+b.dataset.v); history.replaceState(null, '', '#' + b.dataset.v);
+  const y = app.getBoundingClientRect().top - sw.offsetHeight - 24; if (y < 0) window.scrollBy(0, y);
+});
+build(NODES[2]);
+showVar(location.hash === '#2' ? 2 : 1);
