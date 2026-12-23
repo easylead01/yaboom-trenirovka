@@ -98,20 +98,20 @@ ul{list-style:none}
 .card .wm .rows{padding:0 8px 8px}
 .card .wm .row .f{background:var(--c2)}
 .rows{display:flex;flex-direction:column;gap:8px}
-.v1 .row{display:grid;grid-template-columns:28px 1fr 1fr 46px;gap:8px;align-items:center}
-.no{font:500 14px var(--fd);font-style:normal;text-align:center;color:var(--mu)}
-.f b{font:600 16px var(--fd);white-space:nowrap}
-.f em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--g);white-space:nowrap}
-.v1 .f{display:flex;align-items:baseline;gap:5px;height:46px;padding:0 12px;line-height:46px;border-radius:14px;background:var(--c3);min-width:0}
-.v1 .f small{font-size:12.5px;color:var(--mu)}
+.v1 .row{display:grid;grid-template-columns:28px 1fr 1fr 44px;gap:8px;align-items:center}
+.no{font:500 12px var(--fd);font-style:normal;text-align:center;color:var(--mu)}
+.f b{font:600 14px var(--fd);white-space:nowrap}
+.f em{font-style:normal;font-size:11px;font-weight:600;color:var(--g);white-space:nowrap}
+.v1 .f{display:flex;align-items:baseline;gap:5px;height:44px;padding:0 12px;line-height:44px;border-radius:14px;background:var(--c3);min-width:0}
+.v1 .f small{font-size:12px;color:var(--mu)}
 .f em.r-f{color:var(--o)}
 .f em.r-d{color:var(--mu)}
 .v1 .f em{margin-left:auto}
 .v1 .f:has(em) small{display:none}
 .v1 .f.on{box-shadow:inset 0 0 0 1.5px var(--o)}
-.v1 .f.on b::after{content:"";display:inline-block;width:2px;height:17px;margin:0 0 -3px 2px;background:var(--o);animation:bl 1s steps(1) infinite}
+.v1 .f.on b::after{content:"";display:inline-block;width:2px;height:15px;margin:0 0 -2px 2px;background:var(--o);animation:bl 1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
-.ck{display:grid;place-items:center;width:46px;height:46px;border-radius:23px;background:var(--c3);color:var(--mu)}
+.ck{display:grid;place-items:center;width:44px;height:44px;border-radius:22px;background:var(--c3);color:var(--mu)}
 .row.cur .ck{background:var(--o);color:#fff}
 .row.cur .no{color:var(--tx)}
 .row.done .ck{background:var(--g1);color:var(--g)}
@@ -133,7 +133,7 @@ ul{list-style:none}
 .fresh .dock.kb,.fresh .dock.pan,.fresh .dock.askd,.fresh .sh{animation:up .26s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(60%)}}
 .chs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.chs button{height:44px;border-radius:14px;background:var(--c3);font:600 15px var(--fd);text-align:center}
+.chs button{height:44px;border-radius:14px;background:var(--c3);font:600 13px var(--fd);text-align:center}
 .chs button.on{background:var(--tx);color:#121214}
 .ask-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .ask-h b{font-size:14px;font-weight:600}
@@ -146,7 +146,7 @@ ul{list-style:none}
 .rr{display:flex;align-items:center;gap:8px;padding-top:14px}
 .rr>div{flex:1}
 .rr small{display:block;font-size:12px;color:var(--mu)}
-.rt{display:block;margin-top:1px;font:600 24px/1.15 var(--fd)}
+.rt{display:block;margin-top:1px;font:600 19px/1.2 var(--fd)}
 .rr>button:not(.ib){height:44px;padding:0 13px;border-radius:22px;background:var(--c3);font-size:13px;font-weight:600;white-space:nowrap}
 .rr .ib{width:44px;height:44px;border-radius:22px}
 .rest p{margin-top:12px;font-size:13px;color:var(--mu2)}
@@ -157,7 +157,7 @@ ul{list-style:none}
 .kb-t.p .pv{flex:1}
 .kb-t.p button{height:36px;padding:0 14px;border-radius:18px;background:var(--c3);font-size:14px;font-weight:600}
 .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.keys button{display:grid;place-items:center;height:48px;border-radius:14px;background:var(--c3);font-size:21px;font-weight:500;text-align:center}
+.keys button{display:grid;place-items:center;height:48px;border-radius:14px;background:var(--c3);font-size:18px;font-weight:500;text-align:center}
 .keys .g{background:var(--c2)}
 .keys .ok{grid-row:span 2;height:auto;background:var(--o)}
 .keys .ic{width:23px;height:23px}
@@ -194,17 +194,17 @@ ul{list-style:none}
 .tbl{margin-top:14px;border-radius:22px;background:var(--c2);overflow:hidden}
 .tbl .wm{background:var(--c1);box-shadow:inset 0 0 0 1px var(--c2);border-radius:22px 22px 0 0}
 .tbl .wm-h{height:50px;padding:0 16px}
-.cap,.rw{display:grid;grid-template-columns:28px 1fr 1.25fr 46px;gap:10px;align-items:center;padding:0 12px 0 14px}
+.cap,.rw{display:grid;grid-template-columns:28px 1fr 1.25fr 44px;gap:10px;align-items:center;padding:0 12px 0 14px}
 .cap{padding-top:14px;padding-bottom:10px;font-size:12px;color:var(--mu)}
 .cap span:first-child{text-align:center}
 .v2 .rows{gap:0}
-.v2 .rw{height:62px}
+.v2 .rw{height:56px}
 .v2 .row{border-top:1px solid var(--c3)}
 .v2 .cap+.rows .row:first-child{border-top:0}
 .v2 .row.cur{background:var(--c3);border-color:transparent}
 .v2 .row.cur+.row{border-color:transparent}
-.v2 .f{display:flex;align-items:center;gap:8px;height:46px}
-.v2 .f b{font-size:21px}
+.v2 .f{display:flex;align-items:center;gap:8px;height:44px}
+.v2 .f b{font-size:15px}
 .v2 .row.done .f b{color:var(--mu)}
 .v2 .row.cur .ck{background:var(--o)}
 .v2 .ck{background:none;box-shadow:inset 0 0 0 1.5px var(--c4)}
@@ -215,7 +215,7 @@ ul{list-style:none}
 .rin{position:relative;display:flex;align-items:center;gap:8px;height:52px;padding:0 6px 0 16px;background:var(--c1);overflow:hidden}
 .rin>i{position:absolute;inset:auto auto 0 0;height:3px;background:var(--o);transition:width 1s linear}
 .rin span{font-size:13px;color:var(--mu2)}
-.rin b{flex:1;font:600 17px var(--fd)}
+.rin b{flex:1;font:600 14px var(--fd)}
 .rin button{min-width:44px;height:36px;border-radius:18px;background:var(--c3);font-size:13px;font-weight:600;text-align:center}
 .rin .rx{display:grid;place-items:center;background:none;color:var(--mu2)}
 .dock.bar{background:linear-gradient(rgba(18,18,20,0),var(--bg) 38%);box-shadow:none;border-radius:0;padding:22px 12px 26px;pointer-events:none}
@@ -227,9 +227,9 @@ ul{list-style:none}
 .stp{margin-bottom:16px}
 .stp>small{display:block;margin-bottom:8px;font-size:13px;color:var(--mu)}
 .stp>div{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;border-radius:20px;background:var(--c2)}
-.stp button{display:grid;place-items:center;height:60px;border-radius:20px;background:var(--c3)}
-.stp b{font:600 26px var(--fd);text-align:center}
-.stp b small{margin-left:6px;font:500 14px var(--fb);color:var(--mu)}
+.stp button{display:grid;place-items:center;height:52px;border-radius:20px;background:var(--c3)}
+.stp b{font:600 18px var(--fd);text-align:center}
+.stp b small{margin-left:6px;font:500 13px var(--fb);color:var(--mu)}
 .pan .btn{margin-top:18px}
 
 /* шторки */
